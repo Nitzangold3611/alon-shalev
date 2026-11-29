@@ -1,0 +1,28 @@
+---
+layout: layouts/base.njk
+title: הצוות
+summary: הכירו את השותפות המייסדות ואת צוות משרד אלון שלו ושות'.
+permalink: /team/
+---
+{%- set partners = collections.team | withData("partner") -%}
+{%- set staff = collections.team | withoutData("partner") -%}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">הצוות</span></nav>
+    <p class="eyebrow">Our Team</p>
+    <h1>הצוות</h1>
+    <p class="hero-lead">{{ home.aboutText }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if partners.length %}
+    <h2 class="sub-title">השותפות המייסדות</h2>
+    <div class="partners-grid">{% for m in partners %}{% include "partials/person.njk" %}{% endfor %}</div>
+    {% endif %}
+    {% if staff.length %}
+    <h2 class="sub-title">צוות המשרד</h2>
+    <div class="team-grid">{% for m in staff %}{% include "partials/person.njk" %}{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,12 @@
+{% from "partials/icons.njk" import icon %}
+<article class="person{% if m.data.partner %} is-partner{% endif %}">
+  <div class="person-photo">
+    {% if m.data.photo %}<img src="{{ m.data.photo }}" alt="{{ m.data.name }}" loading="lazy">{% else %}<span class="person-ph" aria-hidden="true"><img src="/assets/brand/logo-mono.svg" alt=""></span>{% endif %}
+  </div>
+  <div class="person-body">
+    <p class="person-role">{{ m.data.role }}</p>
+    <h4 class="person-name">{{ m.data.name }}</h4>
+    <div class="person-bio" data-clamp>{{ m.content | safe }}</div>
+    {% if m.data.email %}<a class="person-mail" href="mailto:{{ m.data.email }}">{{ icon("mail", 16) }}<span>{{ m.data.email }}</span></a>{% endif %}
+  </div>
+</article>

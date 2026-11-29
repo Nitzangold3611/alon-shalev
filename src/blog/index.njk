@@ -1,0 +1,30 @@
+---
+layout: layouts/base.njk
+title: בלוג
+summary: מאמרים ועדכונים מאת אלון שלו ושות' – דיני מקרקעין, התחדשות עירונית, ליטיגציה, צוואות וירושות ועוד.
+permalink: /blog/
+---
+{% from "partials/icons.njk" import icon %}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">בלוג</span></nav>
+    <p class="eyebrow">Insights</p>
+    <h1>בלוג</h1>
+    <p class="hero-lead">מאמרים, עדכוני חקיקה ופסיקה וטיפים מעשיים – בעיקר בעולם הנדל"ן.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if collections.posts.length %}
+    <div class="filter" role="group" aria-label="סינון לפי תחום">
+      <button type="button" class="chip is-active" data-filter="" aria-pressed="true">הכול</button>
+      {% for p in collections.practice %}{% if (collections.posts | whereArea(p.fileSlug)).length %}<button type="button" class="chip" data-filter="{{ p.fileSlug }}" aria-pressed="false">{{ p.data.navTitle }}</button>{% endif %}{% endfor %}
+    </div>
+    <div class="post-grid" data-posts>
+      {% for post in collections.posts %}{% include "partials/post-card.njk" %}{% endfor %}
+    </div>
+    {% else %}
+    <p>מאמרים יתפרסמו כאן בקרוב.</p>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,45 @@
+---
+layout: layouts/base.njk
+title: צור קשר
+summary: צרו קשר עם אלון שלו ושות' – רח' שושנה דמארי 4, קריית מוצקין. טלפון 04-8330983, וואטסאפ ודוא"ל.
+permalink: /contact/
+---
+{% from "partials/icons.njk" import icon %}
+{%- set fullAddr = site.address + ", " + site.addressDetails -%}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">צור קשר</span></nav>
+    <p class="eyebrow">Contact</p>
+    <h1>צור קשר</h1>
+    <p class="hero-lead">מלאו פרטים בטופס ונחזור אליכם בהקדם – או התקשרו ושלחו הודעה ישירות.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container contact-grid">
+    <div>
+      <h2 class="sub-title">השאירו פרטים</h2>
+      {% set formId = "contact" %}{% set compact = false %}{% set formArea = "" %}
+      {% include "partials/contact-form.njk" %}
+    </div>
+    <aside class="contact-card">
+      <h2 class="sub-title">פרטי התקשרות</h2>
+      <ul class="contact-list">
+        <li>{{ icon("pin", 20) }}<span>{{ site.address }}<br>{{ site.addressDetails }}</span></li>
+        <li>{{ icon("phone", 20) }}<a href="{{ site.phone | telHref }}">משרד: <span dir="ltr">{{ site.phone }}</span></a></li>
+        {% if site.mobile %}<li>{{ icon("phone", 20) }}<a href="{{ site.mobile | telHref }}">נייד: <span dir="ltr">{{ site.mobile }}</span></a></li>{% endif %}
+        <li>{{ icon("whatsapp", 20) }}<a href="{{ site.whatsapp | waHref(site.whatsappText) }}" target="_blank" rel="noopener">שליחת הודעה בוואטסאפ</a></li>
+        <li>{{ icon("mail", 20) }}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+        {% if site.hours %}<li>{{ icon("clock", 20) }}<span>{{ site.hours }}</span></li>{% endif %}
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-outline" href="https://waze.com/ul?q={{ (site.address) | urlencode }}&navigate=yes" target="_blank" rel="noopener">{{ icon("waze", 18) }} ניווט ב-Waze</a>
+        <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query={{ site.address | urlencode }}" target="_blank" rel="noopener">{{ icon("pin", 18) }} Google Maps</a>
+      </div>
+    </aside>
+  </div>
+  <div class="container">
+    <div class="map">
+      <iframe title="מפת הגעה למשרד" src="https://maps.google.com/maps?q={{ site.address | urlencode }}&hl=he&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
