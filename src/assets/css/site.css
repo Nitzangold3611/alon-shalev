@@ -373,6 +373,7 @@ p { margin: 0 0 1em; }
   .nav-open .nav-toggle .bars { background: transparent; }
   .nav-open .nav-toggle .bars::before { top: 0; transform: rotate(45deg); }
   .nav-open .nav-toggle .bars::after { top: 0; transform: rotate(-45deg); }
+  .site-header { backdrop-filter: none !important; background: #fff; }
   .site-nav { position: fixed; inset: var(--header-h) 0 0; background: #fff; color: var(--ink); flex-direction: column; align-items: stretch; padding: 20px var(--gutter) 40px; overflow-y: auto; display: none; }
   .nav-open .site-nav { display: flex; }
   .site-nav > ul { flex-direction: column; }
