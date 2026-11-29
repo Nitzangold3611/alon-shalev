@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- set pageTitle = (title + " | " + site.name) if title and page.url != "/" else (site.name + " – " + site.tagline + " | דיני מקרקעין והתחדשות עירונית") %}
+  {%- set pageDesc = summary or description or site.description %}
+  {%- set ogImage = (image or "/assets/brand/og-image.png") | absUrl(site.url) %}
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ pageDesc }}">
+  <link rel="canonical" href="{{ page.url | absUrl(site.url) }}">
+  <meta property="og:type" content="{{ 'article' if ogType == 'article' else 'website' }}">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ title or site.name }}">
+  <meta property="og:description" content="{{ pageDesc }}">
+  <meta property="og:url" content="{{ page.url | absUrl(site.url) }}">
+  <meta property="og:image" content="{{ ogImage }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script>/* CMS invite & password links → admin */if(/(invite|recovery|confirmation|email_change)_token=/.test(location.hash))location.replace("/admin/"+location.hash);</script>
+  {% if preloadImage %}<link rel="preload" as="image" href="{{ preloadImage }}">{% endif %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LegalService",
+    "name": "{{ site.name }}",
+    "alternateName": "{{ site.nameEn }}",
+    "url": "{{ site.url }}",
+    "logo": "{{ '/assets/brand/logo-full.svg' | absUrl(site.url) }}",
+    "image": "{{ '/assets/brand/og-image.png' | absUrl(site.url) }}",
+    "telephone": "{{ site.phone }}",
+    "email": "{{ site.email }}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ site.address }}, {{ site.addressDetails }}",
+      "addressLocality": "קריית מוצקין",
+      "addressCountry": "IL"
+    },
+    "areaServed": "IL",
+    "knowsAbout": [{% for p in collections.practice %}"{{ p.data.navTitle }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+  }
+  </script>
+</head>
+<body class="{{ bodyClass }}">
+  <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+  {% include "partials/header.njk" %}
+  <main id="main" tabindex="-1">
+    {{ content | safe }}
+  </main>
+  {% include "partials/footer.njk" %}
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>
