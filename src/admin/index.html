@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,11 @@
   <title>ניהול האתר | אלון שלו ושות'</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <style>
+    /* Keep Decap's layout LTR (it is not RTL-aware) but write Hebrew content right-to-left */
+    input[type="text"], input:not([type]), textarea, [data-slate-editor], .CodeMirror { direction: rtl; text-align: right; }
+    input[type="number"], input[type="url"] { direction: ltr; }
+  </style>
 </head>
 <body>
   <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>

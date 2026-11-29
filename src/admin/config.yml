@@ -2,7 +2,7 @@
 # Login: Netlify Identity (invite-only) + Git Gateway
 backend:
   name: git-gateway
-  branch: main
+  branch: dev   # TODO: switch back to main right before merging to production
   commit_messages:
     create: 'CMS: יצירת {{collection}} "{{slug}}"'
     update: 'CMS: עדכון {{collection}} "{{slug}}"'
