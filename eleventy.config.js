@@ -9,6 +9,8 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/admin/**");
 
   eleventyConfig.addGlobalData("year", new Date().getFullYear());
+  // Cache-busting: changes on every build so browsers fetch fresh CSS/JS after each deploy
+  eleventyConfig.addGlobalData("buildId", Date.now().toString(36));
 
   const byOrder = (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99);
 
