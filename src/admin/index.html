@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex">
   <title>ניהול האתר | אלון שלו ושות'</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <style>
     /* ===== RTL + full-width fixes for Decap CMS ===== */
     body { margin: 0; }
@@ -47,57 +46,211 @@
       [class*="-SidebarContainer"] { position: static !important; width: auto !important; margin-bottom: 20px; }
     }
   </style>
+  <style>
+    /* ===== Custom login screen ===== */
+    #as-login { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1fr 1fr; font-family: "Heebo", Arial, sans-serif; background: #fff; color: #111; }
+    #as-login[hidden] { display: none; }
+    .asl-side { background: #111 url(/assets/uploads/real-estate-architecture.webp) center / cover; position: relative; }
+    .asl-side::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+    .asl-side img { position: absolute; z-index: 1; inset: 0; margin: auto; width: 46%; max-width: 280px; }
+    .asl-main { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+    .asl-box { width: 100%; max-width: 380px; }
+    .asl-mono { width: 56px; margin-bottom: 26px; }
+    .asl-box h1 { font-size: 28px; font-weight: 400; margin: 0 0 6px; }
+    .asl-box p.asl-sub { color: #5f5b56; margin: 0 0 28px; font-size: 15px; }
+    .asl-field { margin-bottom: 16px; }
+    .asl-field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .asl-input { position: relative; }
+    .asl-input input { width: 100%; box-sizing: border-box; height: 50px; border: 1px solid #b9b4ae; border-radius: 0; padding: 0 14px; font: 16px "Heebo", Arial, sans-serif; color: #111; background: #fff; }
+    .asl-input input:focus { outline: 2px solid #111; outline-offset: 0; border-color: transparent; }
+    .asl-input input[type="email"] { direction: ltr; text-align: right; }
+    .asl-input.has-eye input { padding-left: 48px; direction: ltr; text-align: right; }
+    .asl-eye { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: #666; }
+    .asl-eye:hover { color: #111; }
+    .asl-btn { width: 100%; height: 52px; margin-top: 8px; background: #111; color: #fff; border: 1px solid #111; font: 500 16px "Heebo", Arial, sans-serif; cursor: pointer; }
+    .asl-btn:hover { background: #fff; color: #111; }
+    .asl-btn[disabled] { opacity: .6; cursor: wait; }
+    .asl-link { display: inline-block; margin-top: 18px; background: none; border: 0; padding: 0; font: 14px "Heebo", Arial, sans-serif; color: #111; text-decoration: underline; cursor: pointer; }
+    .asl-msg { margin: 0 0 16px; padding: 12px 14px; font-size: 14px; display: none; }
+    .asl-msg.show { display: block; }
+    .asl-msg.err { background: #fbeaea; color: #8a1c1c; border-inline-start: 3px solid #8a1c1c; }
+    .asl-msg.ok { background: #eaf6ee; color: #1d5c33; border-inline-start: 3px solid #1d5c33; }
+    .asl-foot { margin-top: 36px; font-size: 13px; color: #8a857f; }
+    .asl-foot a { color: inherit; }
+    #as-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #fff; z-index: 9998; }
+    #as-loading img { width: 60px; opacity: .8; animation: aslp 1.2s ease-in-out infinite alternate; }
+    @keyframes aslp { from { opacity: .3; } to { opacity: .9; } }
+    @media (max-width: 800px) { #as-login { grid-template-columns: 1fr; } .asl-side { display: none; } }
+  </style>
 </head>
 <body>
-  <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>
-  <script>
-    CMS.registerPreviewStyle("/assets/css/site.css");
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-    /* Show/hide password ("eye") in the Netlify Identity login window */
+  <div id="as-loading"><img src="/assets/brand/logo-mono.svg" alt="טוען…"></div>
+
+  <div id="as-login" hidden>
+    <div class="asl-side" aria-hidden="true"><img src="/assets/brand/logo-full-white.svg" alt=""></div>
+    <main class="asl-main">
+      <div class="asl-box">
+        <img class="asl-mono" src="/assets/brand/logo-mono.svg" alt="אלון שלו ושות'">
+        <h1 id="asl-title">כניסה לניהול האתר</h1>
+        <p class="asl-sub" id="asl-sub">הזינו את פרטי ההתחברות שלכם</p>
+        <div class="asl-msg" id="asl-msg" role="alert"></div>
+
+        <form id="asl-form" novalidate>
+          <div class="asl-field" id="asl-email-field">
+            <label for="asl-email">דוא"ל</label>
+            <div class="asl-input"><input id="asl-email" type="email" autocomplete="username" required></div>
+          </div>
+          <div class="asl-field" id="asl-pass-field">
+            <label for="asl-pass" id="asl-pass-label">סיסמה</label>
+            <div class="asl-input has-eye">
+              <input id="asl-pass" type="password" autocomplete="current-password" required>
+              <button type="button" class="asl-eye" data-eye="asl-pass" aria-label="הצגת הסיסמה"></button>
+            </div>
+          </div>
+          <div class="asl-field" id="asl-pass2-field" hidden>
+            <label for="asl-pass2">אימות סיסמה</label>
+            <div class="asl-input has-eye">
+              <input id="asl-pass2" type="password" autocomplete="new-password">
+              <button type="button" class="asl-eye" data-eye="asl-pass2" aria-label="הצגת הסיסמה"></button>
+            </div>
+          </div>
+          <button class="asl-btn" id="asl-submit" type="submit">כניסה</button>
+        </form>
+        <button class="asl-link" id="asl-switch" type="button">שכחתי סיסמה</button>
+        <p class="asl-foot"><a href="/">← חזרה לאתר</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* Grab invite / password-reset tokens before the Identity widget sees them,
+       so our own Hebrew screens handle them instead of the widget popup. */
     (function () {
-      var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-      var EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-      function enhance(doc) {
-        if (!doc.getElementById("pw-eye-style")) {
-          var st = doc.createElement("style");
-          st.id = "pw-eye-style";
-          st.textContent = ".pw-eye{position:absolute;top:50%;right:10px;transform:translateY(-50%);background:none;border:0;padding:6px;cursor:pointer;color:#666;display:flex;z-index:2}.pw-eye:hover{color:#111}.pw-wrap{position:relative;display:block}.pw-wrap input{padding-right:42px!important}";
-          doc.head.appendChild(st);
-        }
-        doc.querySelectorAll('input[type="password"]:not([data-eye]), input[data-eye="shown"]').forEach(function (inp) {
-          if (inp.dataset.eye) return;
-          inp.dataset.eye = "hidden";
-          var wrap = inp.parentElement;
-          wrap.classList.add("pw-wrap");
-          var btn = doc.createElement("button");
-          btn.type = "button";
-          btn.className = "pw-eye";
-          btn.setAttribute("aria-label", "הצגת הסיסמה");
-          btn.innerHTML = EYE;
-          btn.addEventListener("click", function () {
-            var show = inp.type === "password";
-            inp.type = show ? "text" : "password";
-            btn.innerHTML = show ? EYE_OFF : EYE;
-            btn.setAttribute("aria-label", show ? "הסתרת הסיסמה" : "הצגת הסיסמה");
-            inp.focus();
-          });
-          wrap.appendChild(btn);
-        });
-      }
-      function watch() {
-        var frame = document.getElementById("netlify-identity-widget");
-        if (!frame) return setTimeout(watch, 400);
-        var hook = function () {
-          var doc = frame.contentDocument;
-          if (!doc || !doc.body) return setTimeout(hook, 300);
-          enhance(doc);
-          new MutationObserver(function () { enhance(doc); }).observe(doc.body, { childList: true, subtree: true });
-        };
-        hook();
-        frame.addEventListener("load", hook);
-      }
-      watch();
+      var m = location.hash.match(/(invite|recovery)_token=([^&]+)/);
+      window.__asToken = m ? { type: m[1], token: decodeURIComponent(m[2]) } : null;
+      if (m) history.replaceState(null, "", location.pathname);
     })();
+  </script>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script>
+  (function () {
+    var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+    var $ = function (id) { return document.getElementById(id); };
+    var mode = "login"; // login | forgot | invite | recovery
+    var recoveredUser = null;
+
+    document.querySelectorAll(".asl-eye").forEach(function (b) {
+      b.innerHTML = EYE;
+      b.addEventListener("click", function () {
+        var inp = $(b.dataset.eye), show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        b.innerHTML = show ? EYE_OFF : EYE;
+        b.setAttribute("aria-label", show ? "הסתרת הסיסמה" : "הצגת הסיסמה");
+      });
+    });
+
+    function msg(text, kind) {
+      var el = $("asl-msg");
+      el.textContent = text || "";
+      el.className = "asl-msg" + (text ? " show " + (kind || "err") : "");
+    }
+    function busy(on, label) {
+      var b = $("asl-submit");
+      b.disabled = on;
+      if (label) b.textContent = label;
+    }
+    function heError(e) {
+      var t = ((e && (e.json && (e.json.error_description || e.json.msg || e.json.error))) || (e && e.message) || "").toLowerCase();
+      if (t.indexOf("invalid") > -1 || t.indexOf("no user") > -1) return "הדוא\"ל או הסיסמה שגויים.";
+      if (t.indexOf("not confirmed") > -1) return "החשבון עדיין לא אושר. יש לאשר את ההזמנה מהמייל.";
+      if (t.indexOf("expired") > -1 || t.indexOf("not found") > -1) return "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש.";
+      if (t.indexOf("password") > -1 && t.indexOf("short") > -1) return "הסיסמה קצרה מדי.";
+      if (t.indexOf("fetch") > -1 || t.indexOf("network") > -1) return "אין חיבור לשרת. בדקו את החיבור לאינטרנט ונסו שוב.";
+      return "אירעה שגיאה. נסו שוב.";
+    }
+    function setMode(m) {
+      mode = m; msg("");
+      var cfg = {
+        login:    ["כניסה לניהול האתר", "הזינו את פרטי ההתחברות שלכם", "כניסה", "שכחתי סיסמה", true, true, false],
+        forgot:   ["איפוס סיסמה", "נשלח אליכם מייל עם קישור לבחירת סיסמה חדשה", "שליחת קישור לאיפוס", "חזרה לכניסה", true, false, false],
+        invite:   ["ברוכים הבאים!", "בחרו סיסמה לחשבון הניהול שלכם", "שמירת סיסמה וכניסה", "", false, true, true],
+        recovery: ["בחירת סיסמה חדשה", "הזינו סיסמה חדשה לחשבון", "שמירת סיסמה וכניסה", "", false, true, true]
+      }[m];
+      $("asl-title").textContent = cfg[0];
+      $("asl-sub").textContent = cfg[1];
+      busy(false, cfg[2]);
+      $("asl-switch").textContent = cfg[3];
+      $("asl-switch").hidden = !cfg[3];
+      $("asl-email-field").hidden = !cfg[4];
+      $("asl-pass-field").hidden = !cfg[5];
+      $("asl-pass2-field").hidden = !cfg[6];
+      $("asl-pass-label").textContent = cfg[6] ? "סיסמה חדשה (לפחות 8 תווים)" : "סיסמה";
+      $("asl-pass").autocomplete = cfg[6] ? "new-password" : "current-password";
+    }
+    function showLogin(m) {
+      $("as-loading").hidden = true;
+      $("as-login").hidden = false;
+      setMode(m || "login");
+      setTimeout(function () { var f = $("asl-form").querySelector(".asl-field:not([hidden]) input"); f && f.focus(); }, 50);
+    }
+    function loadCMS() {
+      $("as-login").hidden = true;
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js";
+      s.onload = function () {
+        CMS.registerPreviewStyle("/assets/css/site.css");
+        $("as-loading").hidden = true;
+      };
+      document.body.appendChild(s);
+    }
+
+    $("asl-switch").addEventListener("click", function () { setMode(mode === "login" ? "forgot" : "login"); });
+
+    $("asl-form").addEventListener("submit", function (e) {
+      e.preventDefault(); msg("");
+      var gotrue = netlifyIdentity.gotrue;
+      var email = $("asl-email").value.trim(), pass = $("asl-pass").value, pass2 = $("asl-pass2").value;
+
+      if (mode === "login") {
+        if (!email || !pass) return msg("נא למלא דוא\"ל וסיסמה.");
+        busy(true, "מתחבר…");
+        gotrue.login(email, pass, true)
+          .then(function () { location.reload(); })
+          .catch(function (err) { busy(false, "כניסה"); msg(heError(err)); });
+      } else if (mode === "forgot") {
+        if (!email) return msg("נא להזין את כתובת הדוא\"ל.");
+        busy(true, "שולח…");
+        gotrue.requestPasswordRecovery(email)
+          .then(function () { busy(false, "שליחת קישור לאיפוס"); msg("אם הכתובת רשומה במערכת, נשלח אליה מייל עם קישור לאיפוס הסיסמה.", "ok"); })
+          .catch(function (err) { busy(false, "שליחת קישור לאיפוס"); msg(heError(err)); });
+      } else {
+        if (pass.length < 8) return msg("הסיסמה צריכה להכיל לפחות 8 תווים.");
+        if (pass !== pass2) return msg("הסיסמאות אינן תואמות.");
+        busy(true, "שומר…");
+        var p = mode === "invite"
+          ? gotrue.acceptInvite(window.__asToken.token, pass, true)
+          : recoveredUser.update({ password: pass });
+        p.then(function () { location.reload(); })
+         .catch(function (err) { busy(false, "שמירת סיסמה וכניסה"); msg(heError(err)); });
+      }
+    });
+
+    netlifyIdentity.on("init", function (user) {
+      var t = window.__asToken;
+      if (t && t.type === "invite") return showLogin("invite");
+      if (t && t.type === "recovery") {
+        return netlifyIdentity.gotrue.recover(t.token, true)
+          .then(function (u) { recoveredUser = u; showLogin("recovery"); })
+          .catch(function (err) { showLogin("forgot"); msg(heError(err)); });
+      }
+      if (user) loadCMS(); else showLogin("login");
+    });
+    netlifyIdentity.on("logout", function () { location.reload(); });
+  })();
   </script>
 </body>
 </html>
