@@ -32,6 +32,7 @@ collections:
     summary: "{{title}} · {{date | date('DD/MM/YYYY')}}"
     sortable_fields: [date, title]
     preview_path: blog/{{slug}}
+    editor: { preview: false }
     fields:
       - { label: כותרת, name: title, widget: string }
       - { label: "כתובת המאמר באנגלית (לדוגמה: buying-apartment)", name: slug, widget: string, required: true, pattern: ['^[a-z0-9-]+$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'] }
