@@ -49,7 +49,7 @@
   <style>
     /* ===== Custom login screen ===== */
     #as-login { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1fr 1fr; font-family: "Heebo", Arial, sans-serif; background: #fff; color: #111; }
-    #as-login[hidden] { display: none; }
+    #as-login[hidden], #as-loading[hidden], #as-login [hidden] { display: none !important; }
     .asl-side { background: #111 url(/assets/uploads/real-estate-architecture.webp) center / cover; position: relative; }
     .asl-side::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
     .asl-side img { position: absolute; z-index: 1; inset: 0; margin: auto; width: 46%; max-width: 280px; }
