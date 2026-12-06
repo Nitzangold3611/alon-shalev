@@ -19,6 +19,20 @@
     [class*="-ListCard-"] { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
     [class*="-GridCard-"] { margin-left: 0 !important; margin-right: 12px !important; }
     [class*="-SidebarContainer"] { right: 24px !important; left: auto !important; }
+    /* ===== Prominent sidebar (brand black) ===== */
+    [class*="-SidebarContainer"] { background: #111 !important; color: #fff !important; border-radius: 6px !important; box-shadow: 0 10px 30px rgba(0,0,0,.18) !important; padding: 22px 0 14px !important; width: 260px !important; top: 80px !important; max-height: calc(100vh - 100px); overflow-y: auto; }
+    [class*="-SidebarContainer"]::before { content: ""; display: block; height: 70px; margin: 0 0 14px; background: url(/assets/brand/logo-full-white.svg) no-repeat center / contain; }
+    [class*="-SidebarHeading"] { color: rgba(255,255,255,.6) !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; padding: 0 22px !important; margin: 8px 0 10px !important; }
+    [class*="-SearchContainer"] { margin: 0 16px 14px !important; }
+    [class*="-SearchInput"] { background: rgba(255,255,255,.1) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.18) !important; }
+    [class*="-SearchInput"]::placeholder { color: rgba(255,255,255,.55) !important; }
+    [class*="-SearchContainer"] [class*="-IconWrapper"] { color: rgba(255,255,255,.6) !important; }
+    [class*="-SidebarNavList"] { margin: 0 !important; padding: 0 10px !important; }
+    [class*="-SidebarNavLink"] { color: rgba(255,255,255,.82) !important; font-size: 16px !important; font-weight: 500 !important; padding: 13px 14px !important; margin: 2px 0 !important; border: 0 !important; border-radius: 4px !important; width: auto !important; display: flex !important; align-items: center; gap: 10px; transition: background .2s, color .2s; }
+    [class*="-SidebarNavLink"]:hover { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+    [class*="-SidebarNavLink"].sidebar-active, [class*="-SidebarNavLink"][aria-current="page"] { background: #fff !important; color: #111 !important; font-weight: 600 !important; }
+    [class*="-SidebarNavLink"] [class*="-IconWrapper"] { color: inherit !important; }
+    [class*="-CollectionMain"] { padding-right: 300px !important; }
     /* Editor: wider form */
     [class*="-ControlPaneContainer"]:not([class*="PreviewPane"]) { max-width: 1100px !important; }
     /* Media library */
