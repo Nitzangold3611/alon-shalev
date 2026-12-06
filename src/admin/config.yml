@@ -14,8 +14,8 @@ backend:
 local_backend: true
 
 locale: he
-site_url: https://www.as-lawoffice.co.il
-display_url: https://www.as-lawoffice.co.il
+site_url: https://alon-shalev.netlify.app
+display_url: https://alon-shalev.netlify.app
 logo_url: /assets/brand/logo-full.svg
 
 media_folder: src/assets/uploads
