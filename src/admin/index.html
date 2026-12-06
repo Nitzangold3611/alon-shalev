@@ -209,28 +209,32 @@
       s.onerror = function () { showLogin("login"); msg("לא ניתן לטעון את מערכת הניהול. בדקו את החיבור לאינטרנט ורעננו את הדף."); };
       document.body.appendChild(s);
     }
-    /* If Decap can't use the saved session (expired / Git Gateway problem), it shows its
-       own login page. Detect that, sign out cleanly and come back to our screen with a message. */
+    /* If Decap can't use the saved session (expired / Git Gateway problem) it stays on its own
+       login page. Decap shows that page briefly while restoring the session, so we only act if
+       the admin UI still hasn't appeared after a while. */
     function watchCMSAuth() {
-      var root = document.getElementById("nc-root") || document.body;
-      var check = function () {
-        var t = root.innerText || "";
-        var gw = t.indexOf("Git Gateway") > -1;
-        var decapLogin = !!document.querySelector('[class*="-AuthenticationPage"], [class*="-StyledAuthenticationPage"]');
-        if (gw || decapLogin) {
-          obs.disconnect();
-          try { sessionStorage.setItem("as-login-msg", gw
+      var inside = function () { return !!document.querySelector('[class*="-AppMainContainer"], [class*="-SidebarContainer"], [class*="-EditorContainer"]'); };
+      var stuck = function () {
+        var t = (document.getElementById("nc-root") || document.body).innerText || "";
+        return { gw: t.indexOf("Git Gateway Error") > -1,
+                 login: !!document.querySelector('[class*="AuthenticationPage"]') };
+      };
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (inside()) return clearInterval(timer);          // admin loaded – all good
+        var st = stuck();
+        if ((st.gw || st.login) && tries >= 4) {            // still on Decap's login after ~8s
+          clearInterval(timer);
+          try { sessionStorage.setItem("as-login-msg", st.gw
             ? "ההתחברות הצליחה, אבל החיבור לאחסון התוכן נכשל. ודאו ש-Git Gateway מופעל ב-Netlify (Identity → Services) ונסו שוב."
             : "פג תוקף ההתחברות. נא להתחבר מחדש."); } catch (e) {}
           var u = netlifyIdentity.currentUser();
-          if (u) { u.logout().then(function () { location.reload(); }, function () { localStorage.removeItem("gotrue.user"); location.reload(); }); }
-          else { localStorage.removeItem("gotrue.user"); location.reload(); }
+          var done = function () { localStorage.removeItem("gotrue.user"); location.reload(); };
+          if (u) u.logout().then(done, done); else done();
         }
-      };
-      var obs = new MutationObserver(check);
-      obs.observe(root, { childList: true, subtree: true, characterData: true });
-      setTimeout(check, 1500);
-      setTimeout(function () { obs.disconnect(); }, 20000);
+        if (tries > 15) clearInterval(timer);
+      }, 2000);
     }
 
     $("asl-switch").addEventListener("click", function () { setMode(mode === "login" ? "forgot" : "login"); });
