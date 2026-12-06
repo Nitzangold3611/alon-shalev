@@ -107,11 +107,8 @@ p { margin: 0 0 1em; }
 .site-header.is-home { position: fixed; inset-inline: 0; }
 .site-header.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,.06); }
 .site-header.is-scrolled .header-inner { height: 68px; }
-.site-header.is-scrolled .brand img { height: 42px; }
-@media (min-width: 981px) {
-  .site-header.is-scrolled .brand-full { display: none !important; }
-  .site-header.is-scrolled .brand-mono { display: block; height: 42px; }
-}
+.site-header.is-scrolled .brand img { height: 44px; }
+
 
 /* ---------- Hero slider ---------- */
 .hero { position: relative; min-height: min(100svh, 920px); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: var(--ink); overflow: hidden; isolation: isolate; }
