@@ -49,7 +49,7 @@
   <style>
     /* ===== Custom login screen ===== */
     #as-login { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1fr 1fr; font-family: "Heebo", Arial, sans-serif; background: #fff; color: #111; }
-    #as-login[hidden] { display: none; }
+    #as-login[hidden], #as-loading[hidden], #as-login [hidden] { display: none !important; }
     .asl-side { background: #111 url(/assets/uploads/real-estate-architecture.webp) center / cover; position: relative; }
     .asl-side::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
     .asl-side img { position: absolute; z-index: 1; inset: 0; margin: auto; width: 46%; max-width: 280px; }
@@ -204,8 +204,33 @@
       s.onload = function () {
         CMS.registerPreviewStyle("/assets/css/site.css");
         $("as-loading").hidden = true;
+        watchCMSAuth();
       };
+      s.onerror = function () { showLogin("login"); msg("לא ניתן לטעון את מערכת הניהול. בדקו את החיבור לאינטרנט ורעננו את הדף."); };
       document.body.appendChild(s);
+    }
+    /* If Decap can't use the saved session (expired / Git Gateway problem), it shows its
+       own login page. Detect that, sign out cleanly and come back to our screen with a message. */
+    function watchCMSAuth() {
+      var root = document.getElementById("nc-root") || document.body;
+      var check = function () {
+        var t = root.innerText || "";
+        var gw = t.indexOf("Git Gateway") > -1;
+        var decapLogin = !!document.querySelector('[class*="-AuthenticationPage"], [class*="-StyledAuthenticationPage"]');
+        if (gw || decapLogin) {
+          obs.disconnect();
+          try { sessionStorage.setItem("as-login-msg", gw
+            ? "ההתחברות הצליחה, אבל החיבור לאחסון התוכן נכשל. ודאו ש-Git Gateway מופעל ב-Netlify (Identity → Services) ונסו שוב."
+            : "פג תוקף ההתחברות. נא להתחבר מחדש."); } catch (e) {}
+          var u = netlifyIdentity.currentUser();
+          if (u) { u.logout().then(function () { location.reload(); }, function () { localStorage.removeItem("gotrue.user"); location.reload(); }); }
+          else { localStorage.removeItem("gotrue.user"); location.reload(); }
+        }
+      };
+      var obs = new MutationObserver(check);
+      obs.observe(root, { childList: true, subtree: true, characterData: true });
+      setTimeout(check, 1500);
+      setTimeout(function () { obs.disconnect(); }, 20000);
     }
 
     $("asl-switch").addEventListener("click", function () { setMode(mode === "login" ? "forgot" : "login"); });
@@ -239,7 +264,9 @@
       }
     });
 
-    netlifyIdentity.on("init", function (user) {
+    var decided = false;
+    function decide(user) {
+      if (decided) return; decided = true;
       var t = window.__asToken;
       if (t && t.type === "invite") return showLogin("invite");
       if (t && t.type === "recovery") {
@@ -247,8 +274,13 @@
           .then(function (u) { recoveredUser = u; showLogin("recovery"); })
           .catch(function (err) { showLogin("forgot"); msg(heError(err)); });
       }
-      if (user) loadCMS(); else showLogin("login");
-    });
+      if (user) return loadCMS();
+      showLogin("login");
+      try { var pm = sessionStorage.getItem("as-login-msg"); if (pm) { msg(pm); sessionStorage.removeItem("as-login-msg"); } } catch (e) {}
+    }
+    netlifyIdentity.on("init", decide);
+    /* Safety net: if the widget's init event was missed, decide anyway */
+    setTimeout(function () { decide(netlifyIdentity.currentUser()); }, 3000);
     netlifyIdentity.on("logout", function () { location.reload(); });
   })();
   </script>
