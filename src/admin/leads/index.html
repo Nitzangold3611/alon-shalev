@@ -11,6 +11,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); }
     a { color: var(--blue); }
+    html.has-as-rail body { padding-right: var(--as-rail, 250px); }
     .top { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 16px; padding: 12px 24px; position: sticky; top: 0; z-index: 5; }
     .top img { height: 34px; }
     .top h1 { font-size: 19px; margin: 0; font-weight: 600; flex: 1; }
@@ -82,6 +83,7 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="/admin/rail.js"></script>
   <script src="leads.js"></script>
 </body>
 </html>

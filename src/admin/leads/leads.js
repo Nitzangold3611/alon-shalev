@@ -26,6 +26,7 @@
   function load(quiet) {
     return api("GET").then(function (j) {
       leads = j.leads || [];
+      if (window.AsRail) AsRail.setBadge(leads.filter(function (l) { return l.status === "new"; }).length);
       $("state").hidden = true; $("app").hidden = false;
       render();
       if (!quiet && location.hash) focusLead(location.hash.slice(1));
@@ -99,6 +100,7 @@
   function patch(id, body, msg) {
     return api("PATCH", Object.assign({ id: id }, body)).then(function (j) {
       leads = leads.map(function (l) { return l.id === id ? j.lead : l; });
+      if (window.AsRail) AsRail.setBadge(leads.filter(function (l) { return l.status === "new"; }).length);
       toast(msg); render();
     }).catch(function (e) { toast("השמירה נכשלה (" + e.message + ")"); });
   }
