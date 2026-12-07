@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "eleventy",
+    "build": "eleventy && node scripts/build-knowledge.mjs",
     "start": "eleventy --serve"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.2"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3"
   }
 }

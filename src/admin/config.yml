@@ -136,6 +136,8 @@ collections:
           - { label: פייסבוק, name: facebook, widget: string, required: false }
           - { label: לינקדאין, name: linkedin, widget: string, required: false }
           - { label: אינסטגרם, name: instagram, widget: string, required: false }
+          - { label: "צ'אטבוט – להציג באתר", name: chatbotEnabled, widget: boolean, default: true }
+          - { label: "צ'אטבוט – הודעת פתיחה", name: chatbotWelcome, widget: text }
       - name: home
         label: תכני עמוד הבית
         file: src/_data/home.json
