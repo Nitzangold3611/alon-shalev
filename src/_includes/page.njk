@@ -3,9 +3,9 @@ layout: layouts/base.njk
 ---
 <section class="page-hero">
   <div class="container page-hero-inner">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">{{ title }}</span></nav>
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ title }}</span></nav>
     <h1>{{ title }}</h1>
-    {% if updated %}<p class="hero-lead">עודכן: {{ updated }}</p>{% endif %}
+    {% if updated %}<p class="hero-lead">{{ T.page.updated }} {{ updated }}</p>{% endif %}
   </div>
 </section>
 <section class="section">

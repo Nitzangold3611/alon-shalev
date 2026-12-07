@@ -18,12 +18,20 @@ site_url: https://alon-shalev.netlify.app
 display_url: https://alon-shalev.netlify.app
 logo_url: /assets/brand/logo-full.svg
 
+# Languages: Hebrew is the main language; English and Russian tabs appear in the editor.
+# "תרגום עם AI" in the editor fills them in (see cms-custom.js and netlify/functions/translate).
+i18n:
+  structure: multiple_folders
+  locales: [he, en, ru]
+  default_locale: he
+
 media_folder: src/assets/uploads
 public_folder: /assets/uploads
 
 collections:
   # ───────────── בלוג ─────────────
   - name: blog
+    i18n: true
     label: מאמרים (בלוג)
     label_singular: מאמר
     folder: src/blog/posts
@@ -34,25 +42,27 @@ collections:
     preview_path: blog/{{slug}}
     editor: { preview: false }
     fields:
-      - { label: כותרת, name: title, widget: string }
-      - { label: "כתובת המאמר באנגלית (לדוגמה: buying-apartment)", name: slug, widget: string, required: true, pattern: ['^[a-z0-9-]+$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'] }
-      - { label: תאריך פרסום, name: date, widget: datetime, date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD }
-      - { label: כותב/ת, name: author, widget: string, default: "אלון שלו ושות'" }
+      - { label: כותרת, name: title, widget: string, i18n: true }
+      - { label: "כתובת המאמר באנגלית (לדוגמה: buying-apartment)", name: slug, widget: string, required: true, pattern: ['^[a-z0-9-]+$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'], i18n: duplicate }
+      - { label: תאריך פרסום, name: date, widget: datetime, date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD, i18n: duplicate }
+      - { label: כותב/ת, name: author, widget: string, default: "אלון שלו ושות'", i18n: true }
       - label: תחום התמחות
         name: area
+        i18n: duplicate
         widget: relation
         collection: practice
         search_fields: [navTitle, title]
         value_field: "{{slug}}"
         display_fields: [navTitle]
         required: false
-      - { label: תמונה ראשית (מומלץ רוחבית), name: image, widget: image, required: false }
-      - { label: "תקציר (מופיע בכרטיס ובשיתוף ברשתות)", name: summary, widget: text }
-      - { label: טיוטה (לא יוצג באתר), name: draft, widget: boolean, default: false }
-      - { label: תוכן המאמר, name: body, widget: markdown }
+      - { label: תמונה ראשית (מומלץ רוחבית), name: image, widget: image, required: false, i18n: duplicate }
+      - { label: "תקציר (מופיע בכרטיס ובשיתוף ברשתות)", name: summary, widget: text, i18n: true }
+      - { label: טיוטה (לא יוצג באתר), name: draft, widget: boolean, default: false, i18n: duplicate }
+      - { label: תוכן המאמר, name: body, widget: markdown, i18n: true }
 
   # ───────────── תחומי התמחות + סליידר ─────────────
   - name: practice
+    i18n: true
     label: תחומי התמחות וסליידר
     label_singular: תחום התמחות
     folder: src/practice
@@ -63,37 +73,40 @@ collections:
     preview_path: practice/{{slug}}
     editor: { preview: false }
     fields:
-      - { label: "כותרת מלאה (בראש עמוד התחום)", name: title, widget: string }
-      - { label: "שם קצר (בתפריט, בכרטיסים ובסליידר)", name: navTitle, widget: string }
-      - { label: "כתובת העמוד באנגלית (רק בתחום חדש)", name: slug, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'] }
-      - { label: תווית באנגלית, name: labelEn, widget: string, required: false }
-      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9 }
-      - { label: "תחום מוביל (מוצג בהבלטה בעמוד הבית)", name: featured, widget: boolean, default: false }
-      - { label: להציג בסליידר בעמוד הבית, name: inSlider, widget: boolean, default: false }
-      - { label: "תמונה (לסליידר ולראש עמוד התחום – רוחבית, לפחות 1920 פיקסלים)", name: image, widget: image, required: false }
-      - { label: משפט קצר לסליידר, name: slideText, widget: text, required: false }
-      - { label: "תיאור קצר (לכרטיס בעמוד הבית)", name: summary, widget: text }
-      - { label: "פסקת פתיחה (בראש עמוד התחום)", name: intro, widget: text, required: false }
+      - { label: "כותרת מלאה (בראש עמוד התחום)", name: title, widget: string, i18n: true }
+      - { label: "שם קצר (בתפריט, בכרטיסים ובסליידר)", name: navTitle, widget: string, i18n: true }
+      - { label: "כתובת העמוד באנגלית (רק בתחום חדש)", name: slug, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'], i18n: duplicate }
+      - { label: תווית באנגלית, name: labelEn, widget: string, required: false, i18n: duplicate }
+      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9, i18n: duplicate }
+      - { label: "תחום מוביל (מוצג בהבלטה בעמוד הבית)", name: featured, widget: boolean, default: false, i18n: duplicate }
+      - { label: להציג בסליידר בעמוד הבית, name: inSlider, widget: boolean, default: false, i18n: duplicate }
+      - { label: "תמונה (לסליידר ולראש עמוד התחום – רוחבית, לפחות 1920 פיקסלים)", name: image, widget: image, required: false, i18n: duplicate }
+      - { label: משפט קצר לסליידר, name: slideText, widget: text, required: false, i18n: true }
+      - { label: "תיאור קצר (לכרטיס בעמוד הבית)", name: summary, widget: text, i18n: true }
+      - { label: "פסקת פתיחה (בראש עמוד התחום)", name: intro, widget: text, required: false, i18n: true }
       - label: במה אנחנו מטפלים
         name: services
+        i18n: true
         widget: list
         summary: "{{fields.title}}"
         required: false
         fields:
-          - { label: כותרת, name: title, widget: string }
-          - { label: הסבר, name: text, widget: text }
+          - { label: כותרת, name: title, widget: string, i18n: true }
+          - { label: הסבר, name: text, widget: text, i18n: duplicate }
       - label: שאלות נפוצות
         name: faq
+        i18n: true
         widget: list
         summary: "{{fields.q}}"
         required: false
         fields:
-          - { label: שאלה, name: q, widget: string }
-          - { label: תשובה, name: a, widget: text }
-      - { label: הסבר מלא על התחום, name: body, widget: markdown }
+          - { label: שאלה, name: q, widget: string, i18n: duplicate }
+          - { label: תשובה, name: a, widget: text, i18n: duplicate }
+      - { label: הסבר מלא על התחום, name: body, widget: markdown, i18n: true }
 
   # ───────────── צוות ─────────────
   - name: team
+    i18n: true
     label: צוות המשרד
     label_singular: חבר/ת צוות
     folder: src/team
@@ -103,85 +116,106 @@ collections:
     sortable_fields: [order, name]
     editor: { preview: false }
     fields:
-      - { label: שם מלא, name: name, widget: string }
-      - { label: "תפקיד (למשל: שותפה מייסדת, עורכת דין)", name: role, widget: string }
-      - { label: "שותף/ה מייסד/ת (מוצג/ת בהבלטה)", name: partner, widget: boolean, default: false }
-      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9 }
-      - { label: "תמונה (לאורך, יחס 4:5)", name: photo, widget: image, required: false }
-      - { label: דוא"ל, name: email, widget: string, required: false }
-      - { label: ביוגרפיה, name: body, widget: markdown }
+      - { label: שם מלא, name: name, widget: string, i18n: true }
+      - { label: "תפקיד (למשל: שותפה מייסדת, עורכת דין)", name: role, widget: string, i18n: true }
+      - { label: "שותף/ה מייסד/ת (מוצג/ת בהבלטה)", name: partner, widget: boolean, default: false, i18n: duplicate }
+      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9, i18n: duplicate }
+      - { label: "תמונה (לאורך, יחס 4:5)", name: photo, widget: image, required: false, i18n: duplicate }
+      - { label: דוא"ל, name: email, widget: string, required: false, i18n: duplicate }
+      - { label: ביוגרפיה, name: body, widget: markdown, i18n: true }
+
+  # ───────────── ממליצים ─────────────
+  - name: testimonials
+    i18n: true
+    label: ממליצים
+    label_singular: המלצה
+    folder: src/testimonials
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{order}}. {{name}} – {{role}}"
+    sortable_fields: [order, name]
+    editor: { preview: false }
+    fields:
+      - { label: שם הממליץ/ה, name: name, widget: string, i18n: true }
+      - { label: "תיאור קצר (למשל: רוכש דירה, קריית ים)", name: role, widget: string, required: false, i18n: true }
+      - { label: "כתובת קצרה באנגלית (רק בהמלצה חדשה, לדוגמה: david-k)", name: slug, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'], i18n: duplicate }
+      - { label: "תמונה קטנה (לא חובה, ריבועית)", name: photo, widget: image, required: false, i18n: duplicate }
+      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9, i18n: duplicate }
+      - { label: "להציג בעמוד הבית (עד 3 המלצות)", name: onHome, widget: boolean, default: true, i18n: duplicate }
+      - { label: "להסתיר מהאתר", name: hidden, widget: boolean, default: false, i18n: duplicate }
+      - { label: "המלצה לדוגמה (מוצגת רק באתר הבדיקה)", name: sample, widget: boolean, default: false, i18n: duplicate }
+      - { label: ההמלצה, name: body, widget: markdown, i18n: true }
 
   # ───────────── הגדרות ועמודים ─────────────
   - name: settings
+    i18n:
+      structure: single_file
     label: הגדרות ועמוד הבית
     editor: { preview: false }
     files:
       - name: site
         label: פרטי התקשרות ורשתות
         file: src/_data/site.json
+        i18n: true
         fields:
-          - { label: שם המשרד, name: name, widget: string }
+          - { label: שם המשרד, name: name, widget: string, i18n: true }
           - { label: שם המשרד באנגלית, name: nameEn, widget: string }
-          - { label: תיאור קצר, name: tagline, widget: string }
-          - { label: "תיאור לגוגל ולשיתוף ברשתות", name: description, widget: text }
+          - { label: תיאור קצר, name: tagline, widget: string, i18n: true }
+          - { label: "תיאור לגוגל ולשיתוף ברשתות", name: description, widget: text, i18n: true }
           - { label: כתובת האתר, name: url, widget: string }
           - { label: טלפון משרד, name: phone, widget: string }
           - { label: נייד, name: mobile, widget: string, required: false }
           - { label: "מספר וואטסאפ (בפורמט בינלאומי, למשל 972501234567)", name: whatsapp, widget: string }
-          - { label: הודעה מוכנה בוואטסאפ, name: whatsappText, widget: string }
+          - { label: הודעה מוכנה בוואטסאפ, name: whatsappText, widget: string, i18n: true }
           - { label: דוא"ל, name: email, widget: string }
-          - { label: כתובת, name: address, widget: string }
-          - { label: פרטי כתובת נוספים, name: addressDetails, widget: string, required: false }
-          - { label: שעות פעילות, name: hours, widget: string, required: false }
+          - { label: כתובת, name: address, widget: string, i18n: true }
+          - { label: פרטי כתובת נוספים, name: addressDetails, widget: string, required: false, i18n: true }
+          - { label: שעות פעילות, name: hours, widget: string, required: false, i18n: true }
           - { label: פייסבוק, name: facebook, widget: string, required: false }
           - { label: לינקדאין, name: linkedin, widget: string, required: false }
           - { label: אינסטגרם, name: instagram, widget: string, required: false }
           - { label: "צ'אטבוט – להציג באתר", name: chatbotEnabled, widget: boolean, default: true }
-          - { label: "צ'אטבוט – הודעת פתיחה", name: chatbotWelcome, widget: text }
+          - { label: "צ'אטבוט – הודעת פתיחה", name: chatbotWelcome, widget: text, i18n: true }
       - name: home
         label: תכני עמוד הבית
         file: src/_data/home.json
+        i18n: true
         fields:
           - { label: "שורה עליונה באנגלית (מעל הכותרת הראשית)", name: heroKicker, widget: string }
-          - { label: כותרת ראשית, name: heroTitle, widget: string }
-          - { label: טקסט פתיחה, name: heroText, widget: text }
+          - { label: כותרת ראשית, name: heroTitle, widget: string, i18n: true }
+          - { label: טקסט פתיחה, name: heroText, widget: text, i18n: true }
           - { label: "החלפת תמונה בסליידר כל (שניות)", name: slideSeconds, widget: number, value_type: int, default: 6, min: 4, max: 15 }
           - { label: מוטו, name: motto, widget: string, required: false }
-          - { label: "כותרת 'למה לבחור בנו'", name: whyTitle, widget: string }
+          - { label: "כותרת 'למה לבחור בנו'", name: whyTitle, widget: string, i18n: true }
           - label: מלבני 'למה לבחור בנו'
             name: why
+            i18n: true
             widget: list
             summary: "{{fields.title}}"
             fields:
               - { label: כותרת, name: title, widget: string }
               - { label: מלל, name: text, widget: text }
-          - { label: "כותרת 'המשרד'", name: aboutTitle, widget: string }
-          - { label: "טקסט 'המשרד'", name: aboutText, widget: text }
+          - { label: "כותרת 'המשרד'", name: aboutTitle, widget: string, i18n: true }
+          - { label: "טקסט 'המשרד'", name: aboutText, widget: text, i18n: true }
           - { label: תמונת המשרד/הצוות, name: aboutImage, widget: image, required: false }
-          - { label: כותרת פרו בונו, name: proBonoTitle, widget: string }
-          - { label: טקסט פרו בונו, name: proBonoText, widget: text }
-          - { label: נקודות פרו בונו, name: proBonoItems, widget: list, field: { label: נקודה, name: item, widget: string } }
-          - { label: כותרת קריאה לפעולה, name: ctaTitle, widget: string }
-          - { label: טקסט קריאה לפעולה, name: ctaText, widget: text }
+          - { label: כותרת פרו בונו, name: proBonoTitle, widget: string, i18n: true }
+          - { label: טקסט פרו בונו, name: proBonoText, widget: text, i18n: true }
+          - { label: נקודות פרו בונו, name: proBonoItems, widget: list, field: { label: נקודה, name: item, widget: string }, i18n: true }
+          - { label: כותרת קריאה לפעולה, name: ctaTitle, widget: string, i18n: true }
+          - { label: טקסט קריאה לפעולה, name: ctaText, widget: text, i18n: true }
 
   - name: pages
     label: עמודים משפטיים
-    files:
-      - name: privacy
-        label: מדיניות פרטיות
-        file: src/pages/privacy.md
-        fields:
-          - { label: כותרת, name: title, widget: string }
-          - { label: כתובת, name: permalink, widget: hidden }
-          - { label: תאריך עדכון, name: updated, widget: string }
-          - { label: תוכן, name: body, widget: markdown }
-      - name: accessibility
-        label: הצהרת נגישות
-        file: src/pages/accessibility.md
-        fields:
-          - { label: כותרת, name: title, widget: string }
-          - { label: כתובת, name: permalink, widget: hidden }
-          - { label: תאריך עדכון, name: updated, widget: string }
-          - { label: שם רכז/ת הנגישות, name: coordinatorName, widget: string }
-          - { label: טלפון רכז/ת הנגישות, name: coordinatorPhone, widget: string }
-          - { label: תוכן, name: body, widget: markdown }
+    label_singular: עמוד
+    folder: src/pages
+    i18n: true
+    create: false
+    delete: false
+    summary: "{{title}}"
+    editor: { preview: false }
+    fields:
+      - { label: כותרת, name: title, widget: string, i18n: true }
+      - { label: תאריך עדכון, name: updated, widget: string, i18n: duplicate }
+      - { label: "שם רכז/ת הנגישות (רק בהצהרת הנגישות)", name: coordinatorName, widget: string, required: false, i18n: true }
+      - { label: "טלפון רכז/ת הנגישות (רק בהצהרת הנגישות)", name: coordinatorPhone, widget: string, required: false, i18n: duplicate }
+      - { label: תוכן, name: body, widget: markdown, i18n: true }

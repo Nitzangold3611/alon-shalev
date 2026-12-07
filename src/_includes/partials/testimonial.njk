@@ -1,0 +1,10 @@
+{#- param: q (a testimonial item) -#}
+<figure class="testimonial{% if q.data.sample %} is-sample{% endif %}">
+  <svg class="testimonial-mark" aria-hidden="true" viewBox="0 0 48 36" width="40" height="30"><path fill="currentColor" d="M0 36V20C0 8.6 6 1.9 18 0l2 5.4C13.4 7.2 10.2 11 10 16h9v20zm27 0V20C27 8.6 33 1.9 45 0l2 5.4C40.4 7.2 37.2 11 37 16h9v20z"/></svg>
+  {% if q.data.sample %}<span class="testimonial-sample">{{ T.testimonials.sample }}</span>{% endif %}
+  <blockquote class="testimonial-text">{{ q.content | safe }}</blockquote>
+  <figcaption class="testimonial-who">
+    {% if q.data.photo %}<img class="testimonial-photo" src="{{ q.data.photo }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="testimonial-photo is-initial" aria-hidden="true">{{ q.data.name | replace("[", "") | first }}</span>{% endif %}
+    <span><strong class="testimonial-name">{{ q.data.name }}</strong>{% if q.data.role %}<span class="testimonial-role">{{ q.data.role }}</span>{% endif %}</span>
+  </figcaption>
+</figure>

@@ -1,21 +1,26 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="{{ T.htmlLang }}" dir="{{ T.dir }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {%- set pageTitle = (title + " | " + site.name) if title and page.url != "/" else (site.name + " – " + site.tagline + " | דיני מקרקעין והתחדשות עירונית") %}
-  {%- set pageDesc = summary or description or site.description %}
-  {%- set ogImage = (image or "/assets/brand/og-image.png") | absUrl(site.url) %}
+  {%- set isHome = (page.url | basePath) == "/" %}
+  {%- set pageTitle = (title + " | " + s.name) if title and not isHome else (s.name + " – " + s.tagline + " | " + T.seoSuffix) %}
+  {%- set pageDesc = summary or description or s.description %}
+  {%- set ogImage = (image or "/assets/brand/og-image.png") | absUrl(s.url) %}
+  {%- set alts = page.url | alternates(collections.all) %}
   <title>{{ pageTitle }}</title>
   <meta name="build" content="{{ buildId }}">
   <meta name="description" content="{{ pageDesc }}">
-  <link rel="canonical" href="{{ page.url | absUrl(site.url) }}">
+  <link rel="canonical" href="{{ page.url | absUrl(s.url) }}">
+  {%- if alts.length > 1 %}{% for a in alts %}
+  <link rel="alternate" hreflang="{{ a.lang }}" href="{{ a.url | absUrl(s.url) }}">{% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ page.url | langUrl('he') | absUrl(s.url) }}">{% endif %}
   <meta property="og:type" content="{{ 'article' if ogType == 'article' else 'website' }}">
-  <meta property="og:locale" content="he_IL">
-  <meta property="og:site_name" content="{{ site.name }}">
-  <meta property="og:title" content="{{ title or site.name }}">
+  <meta property="og:locale" content="{{ T.locale }}">
+  <meta property="og:site_name" content="{{ s.name }}">
+  <meta property="og:title" content="{{ title or s.name }}">
   <meta property="og:description" content="{{ pageDesc }}">
-  <meta property="og:url" content="{{ page.url | absUrl(site.url) }}">
+  <meta property="og:url" content="{{ page.url | absUrl(s.url) }}">
   <meta property="og:image" content="{{ ogImage }}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -23,7 +28,7 @@
   <meta name="theme-color" content="#111111">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Heebo:wght@300;400;500;600{% if lang == "ru" %}&family=Noto+Sans:wght@300;400;500;600&family=Noto+Serif:ital,wght@0,400;0,500;1,400{% endif %}&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css?v={{ buildId }}">
   <script>/* a11y: apply saved settings early */try{var a=JSON.parse(localStorage.getItem("as-a11y"))||{},h=document.documentElement,z=[100,115,130,150];if(a.size)h.style.fontSize=z[Math.min(3,a.size|0)]+"%";Object.keys(a).forEach(function(k){if(a[k]===true)h.classList.add("a11y-"+k)});var f=[];if(a.invert)f.push("invert(1) hue-rotate(180deg)");if(a.gray)f.push("grayscale(1)");if(f.length)h.style.filter=f.join(" ")}catch(e){}</script>
   <script>/* CMS invite & password links → admin */if(/(invite|recovery|confirmation|email_change)_token=/.test(location.hash))location.replace("/admin/"+location.hash);</script>
@@ -32,33 +37,34 @@
   {
     "@context": "https://schema.org",
     "@type": "LegalService",
-    "name": "{{ site.name }}",
-    "alternateName": "{{ site.nameEn }}",
-    "url": "{{ site.url }}",
-    "logo": "{{ '/assets/brand/logo-full.svg' | absUrl(site.url) }}",
-    "image": "{{ '/assets/brand/og-image.png' | absUrl(site.url) }}",
-    "telephone": "{{ site.phone }}",
-    "email": "{{ site.email }}",
+    "name": "{{ s.name }}",
+    "alternateName": "{{ s.nameEn }}",
+    "url": "{{ s.url }}",
+    "logo": "{{ '/assets/brand/logo-full.svg' | absUrl(s.url) }}",
+    "image": "{{ '/assets/brand/og-image.png' | absUrl(s.url) }}",
+    "telephone": "{{ s.phone }}",
+    "email": "{{ s.email }}",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "{{ site.address }}, {{ site.addressDetails }}",
-      "addressLocality": "קריית מוצקין",
+      "streetAddress": "{{ s.address }}, {{ s.addressDetails }}",
+      "addressLocality": "Kiryat Motzkin",
       "addressCountry": "IL"
     },
     "areaServed": "IL",
-    "knowsAbout": [{% for p in collections.practice %}"{{ p.data.navTitle }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+    "knowsAbout": [{% for p in collections["practice_" + (lang or "he")] %}"{{ p.data.navTitle }}"{% if not loop.last %}, {% endif %}{% endfor %}]
   }
   </script>
 </head>
-<body class="{{ bodyClass }}">
-  <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+<body class="{{ bodyClass }} lang-{{ lang or 'he' }}">
+  <a class="skip-link" href="#main">{{ T.skip }}</a>
   {% include "partials/header.njk" %}
   <main id="main" tabindex="-1">
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
-  {% if site.chatbotEnabled %}{% include "partials/chatbot.njk" %}{% endif %}
+  {% if s.chatbotEnabled %}{% include "partials/chatbot.njk" %}{% endif %}
   {% include "partials/a11y.njk" %}
+  <script>window.T = {{ T.js | dump | safe }}; window.LANG = "{{ lang or 'he' }}"; window.PRE = "{{ pre }}";</script>
   <script src="/assets/js/site.js?v={{ buildId }}" defer></script>
   <script src="/assets/js/a11y.js?v={{ buildId }}" defer></script>
 </body>

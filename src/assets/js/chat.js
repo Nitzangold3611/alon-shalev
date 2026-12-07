@@ -7,7 +7,7 @@
   const form = panel.querySelector("[data-cb-form]");
   const input = panel.querySelector("#cb-text");
   const chips = panel.querySelector("[data-cb-chips]");
-  const KEY = "as-chat-v1";
+  const KEY = "as-chat-v1" + (window.LANG && window.LANG !== "he" ? "-" + window.LANG : "");
   let history = [];      // {role, content}
   let busy = false;
   let leadShown = false;
@@ -17,6 +17,7 @@
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
 
   // ---- rendering ----
+  const L = (k) => (window.T && window.T[k]) || k;
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Light formatting: links, **bold**, line breaks
   const fmt = (s) =>
@@ -26,7 +27,7 @@
         // Links to this site: short Hebrew label; external links: isolated LTR text
         let same = false, label = u;
         try { const x = new URL(u.replace(/&amp;/g, "&")); same = x.hostname === location.hostname || /alon-shalev\.netlify\.app|as-lawoffice\.co\.il/.test(x.hostname); } catch (e) {}
-        if (same) return '<a href="' + u + '">לעמוד באתר ›</a>';
+        if (same) return '<a href="' + u + '">' + L('chatPage') + '</a>';
         return '<a href="' + u + '" target="_blank" rel="noopener" dir="ltr">' + label + '</a>';
       })
       .replace(/\n/g, "<br>");
@@ -44,7 +45,7 @@
     if (on && !t) {
       t = document.createElement("div");
       t.className = "cb-msg cb-bot cb-typing";
-      t.setAttribute("aria-label", "העוזר כותב");
+      t.setAttribute("aria-label", L('typing'));
       t.innerHTML = "<span></span><span></span><span></span>";
       log.appendChild(t);
       log.scrollTop = log.scrollHeight;
@@ -90,14 +91,14 @@
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, lang: window.LANG || "he" }),
       });
       const data = await res.json().catch(() => ({}));
       if (data.error) console.warn("chatbot error:", JSON.stringify(data.error));
-      reply = data.reply || "מצטערים, משהו השתבש. אפשר להשאיר פרטים בטופס ונחזור אליך.";
+      reply = data.reply || L('chatError');
       handoff = !!data.handoff || !res.ok;
     } catch (e) {
-      reply = "אין חיבור כרגע. אפשר להשאיר פרטים בטופס, להתקשר או לשלוח וואטסאפ.";
+      reply = L('offline');
       handoff = true;
     }
     typing(false);
@@ -134,15 +135,15 @@
     box.className = "cb-lead";
     box.noValidate = true;
     box.innerHTML = `
-      <p class="cb-lead-title">השאירו פרטים ועורך דין מהמשרד יחזור אליכם</p>
-      <label for="${id}n">שם מלא *</label><input id="${id}n" name="name" autocomplete="name" required>
-      <label for="${id}p">טלפון *</label><input id="${id}p" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required>
-      <label for="${id}e">דוא"ל</label><input id="${id}e" name="email" type="email" autocomplete="email" dir="ltr">
-      <label for="${id}m">במה נוכל לעזור?</label><textarea id="${id}m" name="message" rows="2"></textarea>
-      <div class="cb-check"><input id="${id}c" name="consent" type="checkbox" required><label for="${id}c">אני מאשר/ת את <a href="/privacy/" target="_blank">מדיניות הפרטיות</a> ושמירת תוכן השיחה לצורך מענה</label></div>
+      <p class="cb-lead-title">${L("leadTitle")}</p>
+      <label for="${id}n">${L("name")}</label><input id="${id}n" name="name" autocomplete="name" required>
+      <label for="${id}p">${L("phone")}</label><input id="${id}p" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required>
+      <label for="${id}e">${L("email")}</label><input id="${id}e" name="email" type="email" autocomplete="email" dir="ltr">
+      <label for="${id}m">${L("help")}</label><textarea id="${id}m" name="message" rows="2"></textarea>
+      <div class="cb-check"><input id="${id}c" name="consent" type="checkbox" required><label for="${id}c">${L("consent")}</label></div>
       <p class="cb-err" role="alert"></p>
-      <button type="submit" class="cb-send">שליחת פנייה</button>
-      <div class="cb-alt"><a href="${panel.dataset.tel}">חיוג ${esc(panel.dataset.phone)}</a><a href="${panel.dataset.wa}" target="_blank" rel="noopener">וואטסאפ</a></div>`;
+      <button type="submit" class="cb-send">${L("leadSend")}</button>
+      <div class="cb-alt"><a href="${panel.dataset.tel}">${L("call")} <span dir="ltr">${esc(panel.dataset.phone)}</span></a><a href="${panel.dataset.wa}" target="_blank" rel="noopener">WhatsApp</a></div>`;
     log.appendChild(box);
     if (lastQ) box.querySelector("textarea").value = lastQ.content;
     log.scrollTop = log.scrollHeight;
@@ -152,28 +153,28 @@
       e.preventDefault();
       const err = box.querySelector(".cb-err");
       const f = new FormData(box);
-      if (!f.get("name").trim() || !f.get("phone").trim()) { err.textContent = "נא למלא שם וטלפון."; return; }
-      if (!box.querySelector("[name=consent]").checked) { err.textContent = "נא לאשר את מדיניות הפרטיות."; return; }
+      if (!f.get("name").trim() || !f.get("phone").trim()) { err.textContent = L('needNamePhone'); return; }
+      if (!box.querySelector("[name=consent]").checked) { err.textContent = L('needConsent'); return; }
       err.textContent = "";
       const btn = box.querySelector(".cb-send");
-      btn.disabled = true; btn.textContent = "שולח…";
-      const transcript = history.map((m) => (m.role === "user" ? "גולש: " : "בוט: ") + m.content).join("\n\n");
+      btn.disabled = true; btn.textContent = L('sending');
+      const transcript = history.map((m) => (m.role === "user" ? L("visitor") + ": " : L("bot") + ": ") + m.content).join("\n\n");
       const params = new URLSearchParams({
         "form-name": "chatbot",
         name: f.get("name"), phone: f.get("phone"), email: f.get("email") || "",
         message: f.get("message") || "", transcript: transcript.slice(0, 8000),
-        page: location.pathname, consent: "מאשר/ת",
+        page: location.pathname, consent: "✓", lang: window.LANG || "he",
       });
       try {
         const res = await fetch("/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: params.toString() });
         if (!res.ok) throw new Error(res.status);
         box.remove();
-        bubble("bot", "תודה! הפנייה התקבלה ונחזור אליך בהקדם.");
-        history.push({ role: "assistant", content: "תודה! הפנייה התקבלה ונחזור אליך בהקדם." });
+        bubble("bot", L("thanks"));
+        history.push({ role: "assistant", content: L("thanks") });
         save();
       } catch (e2) {
-        btn.disabled = false; btn.textContent = "שליחת פנייה";
-        err.textContent = "השליחה נכשלה. נסו שוב או התקשרו אלינו.";
+        btn.disabled = false; btn.textContent = L('leadSend');
+        err.textContent = L('failed');
       }
     });
   }

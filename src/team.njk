@@ -1,27 +1,30 @@
 ---
 layout: layouts/base.njk
-title: הצוות
-summary: הכירו את השותפות המייסדות ואת צוות משרד אלון שלו ושות'.
-permalink: /team/
+pagination: { data: langs, size: 1, alias: lang, addAllPagesToCollections: true }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/team/"
+eleventyComputed:
+  title: "{{ T.team.title }}"
+  summary: "{{ T.team.summary }}"
 ---
-{%- set partners = collections.team | withData("partner") -%}
-{%- set staff = collections.team | withoutData("partner") -%}
+{%- set teamL = collections["team_" + lang] -%}
+{%- set partners = teamL | withData("partner") -%}
+{%- set staff = teamL | withoutData("partner") -%}
 <section class="page-hero">
   <div class="container page-hero-inner">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">הצוות</span></nav>
-    <p class="eyebrow">Our Team</p>
-    <h1>הצוות</h1>
-    <p class="hero-lead">{{ home.aboutText }}</p>
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ T.team.title }}</span></nav>
+    <p class="eyebrow">{{ T.team.eyebrow }}</p>
+    <h1>{{ T.team.title }}</h1>
+    <p class="hero-lead">{{ h.aboutText }}</p>
   </div>
 </section>
 <section class="section">
   <div class="container">
     {% if partners.length %}
-    <h2 class="sub-title">השותפות המייסדות</h2>
+    <h2 class="sub-title">{{ T.home.partners }}</h2>
     <div class="partners-grid">{% for m in partners %}{% include "partials/person.njk" %}{% endfor %}</div>
     {% endif %}
     {% if staff.length %}
-    <h2 class="sub-title">צוות המשרד</h2>
+    <h2 class="sub-title">{{ T.home.staff }}</h2>
     <div class="team-grid">{% for m in staff %}{% include "partials/person.njk" %}{% endfor %}</div>
     {% endif %}
   </div>

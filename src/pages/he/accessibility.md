@@ -1,6 +1,5 @@
 ---
 title: הצהרת נגישות
-permalink: /accessibility/
 updated: 29.11.2026
 coordinatorName: מישל אלון
 coordinatorPhone: 052-2266118
@@ -21,6 +20,8 @@ coordinatorPhone: 052-2266118
 - אפשרות להגדלת התצוגה עד 200% באמצעות הדפדפן, ללא פגיעה בתוכן
 - תוויות ברורות לשדות הטפסים
 - התאמה מלאה לצפייה בטלפון נייד
+- תפריט נגישות (הכפתור הכחול בצד המסך): הגדלת טקסט, ניגודיות, הדגשת קישורים, גופן קריא, עצירת אנימציות ועוד
+- האתר זמין גם באנגלית וברוסית
 
 האתר נבדק בדפדפנים הנפוצים: Chrome, Firefox, Safari ו-Edge.
 
@@ -32,12 +33,12 @@ coordinatorPhone: 052-2266118
 
 - שם: {{ coordinatorName }}
 - טלפון: <a href="{{ coordinatorPhone | telHref }}" dir="ltr">{{ coordinatorPhone }}</a>
-- דוא"ל: <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-- בדואר: {{ site.address }}
+- דוא"ל: <a href="mailto:{{ s.email }}">{{ s.email }}</a>
+- בדואר: {{ s.address }}
 
 ## הסדרי נגישות במשרד
 
-המשרד ממוקם ב{{ site.address }}, {{ site.addressDetails }}.
+המשרד ממוקם ב{{ s.address }}, {{ s.addressDetails }}.
 
 - קיימת חניית נכים ברחוב, כחוק.
 - במקרים מיוחדים קיימות למשרד חניות פרטיות בחניון – יש לתאם הגעה מראש. החניון מונגש וקיימת מעלית לקומת המשרד.
