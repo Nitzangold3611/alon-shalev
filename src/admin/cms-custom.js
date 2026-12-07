@@ -109,6 +109,7 @@
     practice: { folder: "src/practice", fields: ["title", "navTitle", "slideText", "summary", "intro", "services", "faq"], body: true, label: "תחום ההתמחות" },
     team: { folder: "src/team", fields: ["name", "role"], body: true, label: "חבר/ת הצוות" },
     testimonials: { folder: "src/testimonials", fields: ["name", "role"], body: true, label: "ההמלצה" },
+    press: { folder: "src/press", fields: ["title", "outlet", "summary"], body: false, label: "הפרסום" },
     pages: { folder: "src/pages", fields: ["title", "coordinatorName"], body: true, label: "העמוד" },
     "settings/site": { file: "src/_data/site.json", fields: ["name", "tagline", "description", "whatsappText", "address", "addressDetails", "hours", "chatbotWelcome"], label: "פרטי ההתקשרות" },
     "settings/home": { file: "src/_data/home.json", fields: ["heroTitle", "heroText", "whyTitle", "why", "aboutTitle", "aboutText", "proBonoTitle", "proBonoText", "proBonoItems", "ctaTitle", "ctaText"], label: "תכני עמוד הבית" },
@@ -146,7 +147,14 @@
     return git("/git/refs/heads/" + BRANCH).then(function (r) { return r.json(); })
       .then(function (ref) { head = ref.object.sha; return git("/git/commits/" + head).then(function (r) { return r.json(); }); })
       .then(function (c) { baseTree = c.tree.sha;
-        return git("/git/trees", { method: "POST", body: { base_tree: baseTree, tree: files.map(function (f) { return { path: f.path, mode: "100644", type: "blob", content: f.content }; }) } }).then(function (r) { if (!r.ok) throw new Error("tree " + r.status); return r.json(); }); })
+        // binary files (photos) are uploaded as blobs first; text files go inline
+        return Promise.all(files.map(function (f) {
+          if (f.base64 == null) return Promise.resolve({ path: f.path, mode: "100644", type: "blob", content: f.content });
+          return git("/git/blobs", { method: "POST", body: { content: f.base64, encoding: "base64" } }).then(function (r) { if (!r.ok) throw new Error("blob " + r.status); return r.json(); })
+            .then(function (b) { return { path: f.path, mode: "100644", type: "blob", sha: b.sha }; });
+        })).then(function (tree) {
+          return git("/git/trees", { method: "POST", body: { base_tree: baseTree, tree: tree } }).then(function (r) { if (!r.ok) throw new Error("tree " + r.status); return r.json(); });
+        }); })
       .then(function (tree) { return git("/git/commits", { method: "POST", body: { message: message, tree: tree.sha, parents: [head] } }).then(function (r) { if (!r.ok) throw new Error("commit " + r.status); return r.json(); }); })
       .then(function (c) { return git("/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } }).then(function (r) { if (!r.ok) throw new Error("ref " + r.status); }); });
   }
@@ -300,17 +308,19 @@
 
   function unsaved() { return /שינויים לא שמורים/.test((document.querySelector("[class*='Toolbar']") || {}).textContent || ""); }
 
-  function openDialog(col, slug) {
+  function openDialog(col, slug, opts) {
+    opts = opts || {};
     var spec = specFor(col, slug);
     var back = document.createElement("div"); back.className = "as-tr-back";
     back.innerHTML = '<div class="as-tr-box" role="dialog" aria-modal="true" aria-labelledby="as-tr-h">' +
+      (opts.intro ? '<p style="background:#e8f4ec;border-inline-start:4px solid #1d6b36;padding:10px 12px;color:#111">' + opts.intro + '</p>' : '') +
       '<h2 id="as-tr-h">תרגום ' + spec.label + ' עם AI</h2>' +
       '<p>הגרסה <b>השמורה</b> בעברית תתורגם לאנגלית ולרוסית, והתרגום יעלה לאתר. אחר כך אפשר לעבור על התרגום ולתקן בלשוניות EN / RU.</p>' +
-      '<div data-body><div class="row"><button class="main" data-mode="missing">תרגום מה שחסר</button><button data-mode="all">תרגום מחדש של הכול</button><button data-close>ביטול</button></div>' +
+      '<div data-body><div class="row"><button class="main" data-mode="missing">תרגום מה שחסר</button><button data-mode="all">תרגום מחדש של הכול</button><button data-close>' + (opts.reloadOnClose ? "לא עכשיו" : "ביטול") + '</button></div>' +
       '<p style="margin-top:12px;font-size:13px;color:#666">"תרגום מחדש של הכול" מחליף גם תרגומים קיימים, כולל תיקונים ידניים.</p></div></div>';
     document.body.appendChild(back);
     var bodyEl = back.querySelector("[data-body]");
-    var close = function () { back.remove(); btn.focus(); };
+    var close = function () { back.remove(); if (opts.reloadOnClose) location.reload(); else btn.focus(); };
     back.addEventListener("click", function (e) { if (e.target === back || e.target.hasAttribute("data-close")) close(); });
     back.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     back.querySelector("[data-mode=missing]").focus();
@@ -369,6 +379,93 @@
   }
   setTimeout(refreshLeadsCount, 3000);
   setInterval(refreshLeadsCount, 120000);
+
+  // ---- 6. Testimonials sent through the public link: pending list + approve / delete ----
+  function tApi(method, body) {
+    return token().then(function (t) {
+      return fetch("/api/testimonials", { method: method, headers: { authorization: "Bearer " + t, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  var pending = null, pendingLoading = false;
+  var LANG_NAME = { en: "אנגלית", ru: "רוסית" };
+  var escH = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function loadPending() {
+    if (pendingLoading) return; pendingLoading = true;
+    tApi("GET").then(function (j) { pending = j.items || []; if (window.AsRail) AsRail.setBadge(pending.length, "testimonials"); paintPending(true); })
+      .catch(function () { pending = pending || []; })
+      .then(function () { pendingLoading = false; });
+  }
+  function onTestimonialsList() { return /^#\/collections\/testimonials\/?(\?.*)?$/.test(location.hash); }
+  function paintPending(force) {
+    var old = document.getElementById("as-pending");
+    if (!onTestimonialsList()) { if (old) old.remove(); return; }
+    var host = document.querySelector("[class*='-CollectionMain']");
+    if (!host || pending == null) return;
+    if (old && !force) return;
+    if (old) old.remove();
+    var box = document.createElement("section");
+    box.id = "as-pending";
+    box.setAttribute("aria-labelledby", "as-pending-h");
+    box.style.cssText = "background:#fff;border:1px solid #d9d5cf;border-inline-start:5px solid " + (pending.length ? "#b3261e" : "#1d6b36") + ";margin:0 0 18px;padding:16px 20px;direction:rtl;font:15px/1.55 system-ui,sans-serif;color:#111";
+    if (!pending.length) {
+      box.innerHTML = '<h2 id="as-pending-h" style="margin:0;font-size:16px">אין המלצות שממתינות לאישור</h2><p style="margin:6px 0 0;color:#555;font-size:14px">המלצות שלקוחות שולחים דרך "🔗 קישור לבקשת המלצה" (בתפריט) יופיעו כאן לאישור.</p>';
+    } else {
+      box.innerHTML = '<h2 id="as-pending-h" style="margin:0 0 12px;font-size:17px">המלצות שממתינות לאישור (' + pending.length + ')</h2>' + pending.map(function (t) {
+        return '<article data-pid="' + escH(t.id) + '" style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid #eee">' +
+          (t.photo ? '<img src="' + escH(t.photo) + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">' : '<span aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;flex:none;font-size:20px">' + escH((t.name || "?").charAt(0)) + '</span>') +
+          '<div style="flex:1;min-width:0"><p style="margin:0"><b>' + escH(t.name) + '</b>' + (t.role ? ' · <span style="color:#555">' + escH(t.role) + '</span>' : '') +
+          ' <span style="color:#888;font-size:13px">· ' + new Date(t.createdAt).toLocaleDateString("he-IL") + (LANG_NAME[t.lang] ? ' · נכתבה ב' + LANG_NAME[t.lang] : '') + '</span></p>' +
+          '<p style="margin:6px 0 10px;white-space:pre-wrap">' + escH(t.text) + '</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-approve style="border:0;background:#1d6b36;color:#fff;padding:9px 16px;font:600 14px system-ui;cursor:pointer">✓ אישור והצגה באתר</button>' +
+          '<button type="button" data-reject style="border:1px solid #c9c4bd;background:#fff;color:#b3261e;padding:9px 14px;font:600 14px system-ui;cursor:pointer">מחיקה</button>' +
+          '<span data-st role="status" style="align-self:center;color:#555;font-size:14px"></span></div></div></article>';
+      }).join("");
+    }
+    host.insertBefore(box, host.firstChild);
+  }
+  function slugFor(t) {
+    var d = new Date(t.createdAt), p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + "-" + String(t.id).slice(-4);
+  }
+  function approve(t, st) {
+    var slug = slugFor(t), files = [], photoPath = "";
+    if (t.photo) {
+      var m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(t.photo);
+      if (m) { photoPath = "/assets/uploads/testimonials/" + slug + "." + (m[1] === "jpeg" ? "jpg" : m[1]); files.push({ path: "src" + photoPath, base64: m[2] }); }
+    }
+    st.textContent = "מאשר…";
+    return loadYaml().then(function () {
+      var data = { name: t.name, role: t.role || "", photo: photoPath, order: 9, onHome: true, hidden: false, sample: false };
+      files.push({ path: "src/testimonials/he/" + slug + ".md", content: toMd(data, t.text) });
+      return commitFiles(files, 'CMS: אישור המלצה "' + t.name + '"');
+    }).then(function () { return tApi("DELETE", { id: t.id }); })
+      .then(function () {
+        pending = pending.filter(function (x) { return x.id !== t.id; });
+        if (window.AsRail) AsRail.setBadge(pending.length, "testimonials");
+        watchDeploy();
+        openDialog("testimonials", slug, { reloadOnClose: true, intro: "✓ ההמלצה של " + escH(t.name) + " אושרה ותופיע באתר בעוד כדקה." + (t.lang !== "he" ? " היא נכתבה ב" + LANG_NAME[t.lang] + " ונשמרה כפי שנכתבה – אפשר לתרגם לעברית בעריכה." : "") });
+      });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("#as-pending [data-approve], #as-pending [data-reject]");
+    if (!b) return;
+    var art = b.closest("[data-pid]"), id = art.dataset.pid, st = art.querySelector("[data-st]");
+    var t = (pending || []).filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    art.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+    var done = function () { art.querySelectorAll("button").forEach(function (x) { x.disabled = false; }); };
+    if (b.hasAttribute("data-approve")) {
+      approve(t, st).catch(function (err) { st.textContent = "האישור נכשל: " + (err.message || err); done(); });
+    } else if (confirm("למחוק את ההמלצה של " + t.name + "? היא לא תפורסם ואי אפשר לשחזר אותה.")) {
+      tApi("DELETE", { id: id }).then(function () { pending = pending.filter(function (x) { return x.id !== id; }); if (window.AsRail) AsRail.setBadge(pending.length, "testimonials"); paintPending(true); })
+        .catch(function (err) { st.textContent = "המחיקה נכשלה: " + (err.message || err); done(); });
+    } else done();
+  });
+  window.addEventListener("hashchange", function () { if (onTestimonialsList()) loadPending(); else paintPending(); });
+  new MutationObserver(function () { if (onTestimonialsList() && !document.getElementById("as-pending")) paintPending(); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(loadPending, 3500);
+  setInterval(function () { if (!document.hidden) loadPending(); }, 120000);
 
   // Decap is loaded with CMS_MANUAL_INIT so the wording above is registered before it starts
   if (window.CMS_MANUAL_INIT) CMS.init();

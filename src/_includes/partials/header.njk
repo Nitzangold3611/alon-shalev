@@ -21,6 +21,7 @@
         </li>
         <li><a href="{{ pre }}/team/" {% if bp == '/team/' %}aria-current="page"{% endif %}>{{ T.nav.team }}</a></li>
         <li><a href="{{ pre }}/blog/" {% if '/blog/' in bp %}aria-current="page"{% endif %}>{{ T.nav.blog }}</a></li>
+        {% if collections["press_" + (lang or "he")].length %}<li><a href="{{ pre }}/press/" {% if bp == '/press/' %}aria-current="page"{% endif %}>{{ T.nav.press }}</a></li>{% endif %}
         <li><a href="{{ pre }}/contact/" {% if bp == '/contact/' %}aria-current="page"{% endif %}>{{ T.nav.contact }}</a></li>
       </ul>
       {%- set altMap = {} -%}{%- for a in alts %}{% set altMap = altMap | setKey(a.lang, a.url) %}{% endfor %}

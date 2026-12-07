@@ -10,6 +10,7 @@
   {%- set alts = page.url | alternates(collections.all) %}
   <title>{{ pageTitle }}</title>
   <meta name="build" content="{{ buildId }}">
+  {% if noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <meta name="description" content="{{ pageDesc }}">
   <link rel="canonical" href="{{ page.url | absUrl(s.url) }}">
   {%- if alts.length > 1 %}{% for a in alts %}
@@ -67,5 +68,6 @@
   <script>window.T = {{ T.js | dump | safe }}; window.LANG = "{{ lang or 'he' }}"; window.PRE = "{{ pre }}";</script>
   <script src="/assets/js/site.js?v={{ buildId }}" defer></script>
   <script src="/assets/js/a11y.js?v={{ buildId }}" defer></script>
+  {% if extraScript %}<script src="{{ extraScript }}?v={{ buildId }}" defer></script>{% endif %}
 </body>
 </html>

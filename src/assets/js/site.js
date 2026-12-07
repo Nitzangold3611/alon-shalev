@@ -154,3 +154,35 @@ const TT = window.T || {};
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(true); });
   setInterval(() => { if (document.visibilityState === "visible") check(false); }, 60000);
 })();
+
+/* Press page: play videos in place (loaded only on click) and enlarge clippings */
+(() => {
+  document.querySelectorAll(".press-play[data-embed]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = b.dataset.embed;
+      f.title = b.dataset.title || "video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.className = "press-frame";
+      b.replaceWith(f);
+      f.focus();
+    });
+  });
+  const dlg = document.querySelector(".press-dialog");
+  if (!dlg || !dlg.showModal) return;
+  const body = dlg.querySelector(".press-dialog-body");
+  let opener = null;
+  document.querySelectorAll(".press-zoom").forEach((b) => {
+    b.addEventListener("click", () => {
+      opener = b;
+      body.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = b.dataset.src; img.alt = b.dataset.title || "";
+      body.appendChild(img);
+      dlg.showModal();
+    });
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => { if (opener) opener.focus(); });
+})();

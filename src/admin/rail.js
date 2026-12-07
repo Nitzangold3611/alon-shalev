@@ -11,6 +11,8 @@
     { id: "practice", href: base + "#/collections/practice", label: "תחומי התמחות וסליידר", icon: "⚖️" },
     { id: "team", href: base + "#/collections/team", label: "צוות המשרד", icon: "👥" },
     { id: "testimonials", href: base + "#/collections/testimonials", label: "ממליצים", icon: "💬" },
+    { id: "ask", href: "#", label: "קישור לבקשת המלצה", icon: "🔗", ask: true },
+    { id: "press", href: base + "#/collections/press", label: "מהתקשורת", icon: "🗞️" },
     { id: "settings", href: base + "#/collections/settings", label: "הגדרות ועמוד הבית", icon: "⚙️" },
     { id: "pages", href: base + "#/collections/pages", label: "עמודים משפטיים", icon: "📄" },
     { id: "media", href: inCMS ? "#" : "/admin/", label: "תמונות וקבצים", icon: "🖼️", media: true },
@@ -63,6 +65,7 @@
   rail.addEventListener("click", function (e) {
     var a = e.target.closest("a"); if (!a) return;
     rail.classList.remove("open"); toggle.setAttribute("aria-expanded", "false");
+    if (a.dataset.id === "ask") { e.preventDefault(); askLinks(a); return; }
     // Decap's media library is a window opened from its top bar, not a page
     if (a.dataset.id === "media" && inCMS) {
       e.preventDefault();
@@ -78,6 +81,27 @@
     if (q) location.href = base + "#/search/" + encodeURIComponent(q);
   });
 
+  // Popover with the public testimonial links (one per language) and copy buttons
+  function askLinks(anchor) {
+    var old = document.getElementById("as-ask"); if (old) { old.remove(); return; }
+    var origin = location.origin;
+    var links = [["עברית", origin + "/testimonial/"], ["אנגלית", origin + "/en/testimonial/"], ["רוסית", origin + "/ru/testimonial/"]];
+    var box = document.createElement("div");
+    box.id = "as-ask"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "קישור לבקשת המלצה");
+    box.style.cssText = "position:fixed;z-index:450;top:120px;right:calc(var(--as-rail,250px) + 12px);width:min(420px,calc(100vw - 24px));background:#fff;color:#111;border:1px solid #111;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:18px;direction:rtl;font:15px/1.5 system-ui,sans-serif";
+    box.innerHTML = '<p style="margin:0 0 10px;font-weight:700">קישור לבקשת המלצה</p><p style="margin:0 0 12px;color:#555;font-size:14px">שלחו ללקוח את הקישור (בוואטסאפ או במייל). ההמלצה תגיע לכאן, לרשימת "ממליצים", ותופיע באתר רק אחרי שתאשרו אותה.</p>' +
+      links.map(function (l) { return '<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="width:56px;font-size:13px;color:#555">' + l[0] + '</span><input readonly value="' + l[1] + '" dir="ltr" style="flex:1;min-width:0;padding:7px 9px;border:1px solid #bbb;font:13px monospace"><button type="button" data-copy="' + l[1] + '" style="border:1px solid #111;background:#111;color:#fff;padding:7px 12px;cursor:pointer;font:600 13px system-ui">העתקה</button></div>'; }).join("") +
+      '<div style="text-align:left;margin-top:10px"><button type="button" data-close style="border:1px solid #111;background:#fff;padding:7px 14px;cursor:pointer">סגירה</button></div>';
+    document.body.appendChild(box);
+    box.querySelector("button[data-copy]").focus();
+    box.addEventListener("click", function (e) {
+      var c = e.target.closest("[data-copy]");
+      if (c) { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(function () { c.textContent = "הועתק ✓"; setTimeout(function () { c.textContent = "העתקה"; }, 1800); }, function () { c.previousElementSibling.select(); }); }
+      if (e.target.closest("[data-close]")) { box.remove(); anchor.focus(); }
+    });
+    box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.remove(); anchor.focus(); } });
+  }
+
   function markActive() {
     var id = "";
     if (/^\/admin\/leads\/?/.test(location.pathname)) id = "leads";
@@ -90,12 +114,13 @@
     });
   }
 
-  function setBadge(n) {
-    var a = rail.querySelector('a[data-id="leads"]');
+  function setBadge(n, id) {
+    var a = rail.querySelector('a[data-id="' + (id || "leads") + '"]');
+    if (!a) return;
     var b = a.querySelector(".badge");
     if (!n) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("span"); b.className = "badge"; a.appendChild(b); }
-    b.innerHTML = n + '<span class="sr"> חדשות</span>';
+    b.innerHTML = n + '<span class="sr"> ' + (id === "testimonials" ? "ממתינות לאישור" : "חדשות") + "</span>";
   }
 
   function mount() {

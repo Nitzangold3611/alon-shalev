@@ -1,0 +1,30 @@
+{#- param: it (a press item) -#}
+{%- from "partials/icons.njk" import icon -%}
+{%- set v = it.data.video | videoInfo if it.data.kind == "video" else null -%}
+<article class="press-item{% if it.data.sample %} is-sample{% endif %}">
+  <div class="press-media{% if not it.data.image and not (v and v.thumb) %} is-empty{% endif %}">
+    {%- if v and (v.provider == "youtube" or v.provider == "vimeo") %}
+    <button type="button" class="press-play" data-embed="{{ v.embed }}" data-title="{{ it.data.title }}" aria-label="{{ T.press.play }}: {{ it.data.title }}">
+      {% if it.data.image or v.thumb %}<img src="{{ it.data.image or v.thumb }}" alt="" loading="lazy">{% endif %}
+      <span class="press-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
+    </button>
+    {%- elif it.data.kind == "video" %}
+    {% if v and v.url %}<a href="{{ v.url }}" target="_blank" rel="noopener" class="press-play is-link" aria-label="{{ T.press.watch }}: {{ it.data.title }} {{ T.press.newTab }}">{% else %}<span class="press-play is-link">{% endif %}
+      {% if it.data.image %}<img src="{{ it.data.image }}" alt="" loading="lazy">{% endif %}
+      <span class="press-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
+    {% if v and v.url %}</a>{% else %}</span>{% endif %}
+    {%- elif it.data.image %}
+    <button type="button" class="press-zoom" data-src="{{ it.data.image }}" data-title="{{ it.data.title }}" aria-label="{{ T.press.enlarge }}: {{ it.data.title }}">
+      <img src="{{ it.data.image }}" alt="" loading="lazy">
+    </button>
+    {%- else %}
+    <span class="press-ph" aria-hidden="true"><img src="/assets/brand/logo-mono.svg" alt=""></span>
+    {%- endif %}
+  </div>
+  <div class="press-body">
+    <p class="press-meta"><span class="press-kind">{{ T.press.video if it.data.kind == "video" else T.press.article }}</span>{% if it.data.outlet %} · {{ it.data.outlet }}{% endif %}{% if it.data.date %} · <time datetime="{{ it.data.date | isoDate }}">{{ it.data.date | hebDate(lang) }}</time>{% endif %}{% if it.data.sample %} <span class="testimonial-sample">{{ T.press.sample }}</span>{% endif %}</p>
+    <h2 class="press-title">{{ it.data.title }}</h2>
+    {% if it.data.summary %}<p class="press-summary">{{ it.data.summary }}</p>{% endif %}
+    {% if it.data.link %}<a class="link-arrow" href="{{ it.data.link }}" target="_blank" rel="noopener">{{ T.press.read }} {{ icon("arrow", 18) }}<span class="sr-only"> {{ T.press.newTab }}</span></a>{% endif %}
+  </div>
+</article>
