@@ -119,3 +119,37 @@
     el.after(b);
   });
 })();
+
+/* Show changes made in the CMS without a manual refresh:
+   when the tab comes back into view the page reloads itself if a newer build is live;
+   while the page is open, a small notice offers to refresh (no surprise reload while reading). */
+(() => {
+  const mine = document.querySelector('meta[name="build"]')?.content;
+  if (!mine || !window.fetch) return;
+  let noticeShown = false;
+  const latest = () => fetch("/version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => j.build).catch(() => null);
+  const busy = () => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    if (document.body.classList.contains("cb-open")) return true;
+    return [...document.querySelectorAll("form input:not([type=hidden]):not([type=checkbox]), form textarea")].some((f) => f.value.trim());
+  };
+  const notice = () => {
+    if (noticeShown) return;
+    noticeShown = true;
+    const n = document.createElement("div");
+    n.className = "update-notice";
+    n.setAttribute("role", "status");
+    n.innerHTML = 'האתר עודכן. <button type="button">רענון</button>';
+    n.querySelector("button").addEventListener("click", () => location.reload());
+    document.body.appendChild(n);
+  };
+  const check = async (fromFocus) => {
+    const b = await latest();
+    if (!b || b === mine) return;
+    if (fromFocus && !busy()) location.reload();
+    else notice();
+  };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(true); });
+  setInterval(() => { if (document.visibilityState === "visible") check(false); }, 60000);
+})();

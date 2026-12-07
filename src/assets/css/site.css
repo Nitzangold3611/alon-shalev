@@ -505,3 +505,6 @@ html.a11y-spacing :where(p, li) { margin-bottom: 1.4em; }
 html.a11y-nomotion *, html.a11y-nomotion *::before, html.a11y-nomotion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='48' viewBox='0 0 40 48'%3E%3Cpath d='M3 3l0 36 10-9 7 15 7-3-7-15 14 0z' fill='%23000' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, auto !important; }
 html.a11y-focus :focus { outline: 4px solid #ffd400 !important; outline-offset: 2px !important; box-shadow: 0 0 0 7px #111 !important; }
+
+.update-notice { position: fixed; z-index: 80; top: calc(var(--header-h, 72px) + 10px); left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 14px 10px 18px; display: flex; align-items: center; gap: 12px; font-size: .95rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.update-notice button { border: 1px solid #fff; background: #fff; color: #111; padding: 4px 14px; font: 500 .9rem var(--font); cursor: pointer; }

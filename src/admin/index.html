@@ -45,6 +45,10 @@
       [class*="-CollectionMain"] { padding-right: 0 !important; }
       [class*="-SidebarContainer"] { position: static !important; width: auto !important; margin-bottom: 20px; }
     }
+  .as-deploy { position: fixed; z-index: 9999; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 12px 22px; font: 500 15px/1.4 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.3); direction: rtl; }
+    .as-deploy.is-done { background: #1d6b36; }
+    .as-deploy a { color: #fff; margin-inline-start: 10px; }
+    .as-deploy[hidden] { display: none; }
   </style>
   <style>
     /* ===== Custom login screen ===== */
@@ -200,11 +204,15 @@
     function loadCMS() {
       $("as-login").hidden = true;
       var s = document.createElement("script");
+      window.CMS_MANUAL_INIT = true; // cms-custom.js registers our wording, then starts the CMS
       s.src = "https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js";
       s.onload = function () {
         CMS.registerPreviewStyle("/assets/css/site.css");
-        $("as-loading").hidden = true;
-        watchCMSAuth();
+        var c = document.createElement("script");
+        c.src = "/admin/cms-custom.js?v=" + Date.now().toString(36).slice(0, -3);
+        c.onload = function () { $("as-loading").hidden = true; watchCMSAuth(); };
+        c.onerror = function () { CMS.init(); $("as-loading").hidden = true; watchCMSAuth(); };
+        document.body.appendChild(c);
       };
       s.onerror = function () { showLogin("login"); msg("לא ניתן לטעון את מערכת הניהול. בדקו את החיבור לאינטרנט ורעננו את הדף."); };
       document.body.appendChild(s);
