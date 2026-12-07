@@ -1,9 +1,9 @@
 ---
-name: "[שם מלא]"
-role: שותפה מייסדת
+name: מישל אלון
+role: מייסדת
 partner: true
 order: 1
 photo: /assets/uploads/team-2.webp
-email: office@as-lawoffice.co.il
+email: michellealon.adv@gmail.com
 ---
 ביוגרפיה תתווסף בקרוב – השכלה, ניסיון, תחומי התמחות ושפות.
