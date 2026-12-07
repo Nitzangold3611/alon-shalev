@@ -72,7 +72,7 @@ export default async (req, context) => {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
     console.error("chat: ANTHROPIC_API_KEY is not set");
-    return json(503, { reply: FALLBACK, handoff: true });
+    return json(503, { reply: FALLBACK, handoff: true, error: { source: "config", message: "ANTHROPIC_API_KEY is not set" } });
   }
 
   try {
@@ -98,7 +98,10 @@ export default async (req, context) => {
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
       console.error("chat: Anthropic API error", res.status, detail.slice(0, 500));
-      return json(502, { reply: FALLBACK, handoff: true });
+      // Non-secret diagnostics (status + error type/message from the API) to make setup problems visible
+      let type = "", message = "";
+      try { const e = JSON.parse(detail).error || {}; type = e.type || ""; message = (e.message || "").slice(0, 200); } catch {}
+      return json(502, { reply: FALLBACK, handoff: true, error: { source: "anthropic", status: res.status, type, message } });
     }
 
     const data = await res.json();
@@ -108,7 +111,7 @@ export default async (req, context) => {
     return json(200, { reply, handoff });
   } catch (err) {
     console.error("chat: request failed", err);
-    return json(502, { reply: FALLBACK, handoff: true });
+    return json(502, { reply: FALLBACK, handoff: true, error: { source: "function", message: String(err?.message || err).slice(0, 200) } });
   }
 };
 

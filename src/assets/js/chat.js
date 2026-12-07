@@ -93,6 +93,7 @@
         body: JSON.stringify({ messages: history }),
       });
       const data = await res.json().catch(() => ({}));
+      if (data.error) console.warn("chatbot error:", JSON.stringify(data.error));
       reply = data.reply || "מצטערים, משהו השתבש. אפשר להשאיר פרטים בטופס ונחזור אליך.";
       handoff = !!data.handoff || !res.ok;
     } catch (e) {
