@@ -1,5 +1,5 @@
 ---
-name: '[Полное имя]'
+name: "[Полное имя]"
 role: Адвокат
 partner: false
 order: 3
