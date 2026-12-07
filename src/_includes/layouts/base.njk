@@ -7,6 +7,7 @@
   {%- set pageDesc = summary or description or site.description %}
   {%- set ogImage = (image or "/assets/brand/og-image.png") | absUrl(site.url) %}
   <title>{{ pageTitle }}</title>
+  <meta name="build" content="{{ buildId }}">
   <meta name="description" content="{{ pageDesc }}">
   <link rel="canonical" href="{{ page.url | absUrl(site.url) }}">
   <meta property="og:type" content="{{ 'article' if ogType == 'article' else 'website' }}">
@@ -24,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css?v={{ buildId }}">
+  <script>/* a11y: apply saved settings early */try{var a=JSON.parse(localStorage.getItem("as-a11y"))||{},h=document.documentElement,z=[100,115,130,150];if(a.size)h.style.fontSize=z[Math.min(3,a.size|0)]+"%";Object.keys(a).forEach(function(k){if(a[k]===true)h.classList.add("a11y-"+k)});var f=[];if(a.invert)f.push("invert(1) hue-rotate(180deg)");if(a.gray)f.push("grayscale(1)");if(f.length)h.style.filter=f.join(" ")}catch(e){}</script>
   <script>/* CMS invite & password links → admin */if(/(invite|recovery|confirmation|email_change)_token=/.test(location.hash))location.replace("/admin/"+location.hash);</script>
   {% if preloadImage %}<link rel="preload" as="image" href="{{ preloadImage }}">{% endif %}
   <script type="application/ld+json">
@@ -56,6 +58,8 @@
   </main>
   {% include "partials/footer.njk" %}
   {% if site.chatbotEnabled %}{% include "partials/chatbot.njk" %}{% endif %}
+  {% include "partials/a11y.njk" %}
   <script src="/assets/js/site.js?v={{ buildId }}" defer></script>
+  <script src="/assets/js/a11y.js?v={{ buildId }}" defer></script>
 </body>
 </html>
