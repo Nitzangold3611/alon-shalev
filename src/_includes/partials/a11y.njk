@@ -1,0 +1,35 @@
+<div class="a11y-root" data-a11y>
+  <button type="button" class="a11y-launcher" aria-label="תפריט נגישות" aria-expanded="false" aria-controls="a11y-panel" title="תפריט נגישות">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5V14m0 0-3 7m3-7 3 7"/></svg>
+  </button>
+  <div class="a11y-panel" id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" hidden>
+    <div class="a11y-head">
+      <h2 id="a11y-title">תפריט נגישות</h2>
+      <button type="button" class="a11y-close" data-a11y-close aria-label="סגירת תפריט הנגישות"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="a11y-size" role="group" aria-labelledby="a11y-size-label">
+      <span id="a11y-size-label">גודל טקסט</span>
+      <div class="a11y-size-ctrl">
+        <button type="button" data-a11y-size="-1" aria-label="הקטנת טקסט">א-</button>
+        <output data-a11y-size-value aria-live="polite">100%</output>
+        <button type="button" data-a11y-size="1" aria-label="הגדלת טקסט">א+</button>
+      </div>
+    </div>
+    <ul class="a11y-grid" role="list">
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="contrast">ניגודיות גבוהה</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="invert">ניגודיות הפוכה</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="gray">גווני אפור</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="links">הדגשת קישורים</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="headings">הדגשת כותרות</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="font">גופן קריא</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="spacing">ריווח טקסט</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="nomotion">עצירת אנימציות</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="cursor">סמן גדול</button></li>
+      <li><button type="button" aria-pressed="false" data-a11y-toggle="focus">הדגשת פוקוס</button></li>
+    </ul>
+    <div class="a11y-foot">
+      <button type="button" class="a11y-reset" data-a11y-reset>איפוס הגדרות</button>
+      <a href="/accessibility/">הצהרת נגישות</a>
+    </div>
+  </div>
+</div>

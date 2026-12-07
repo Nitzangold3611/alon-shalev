@@ -25,7 +25,7 @@
     const ms = (parseFloat(slider.dataset.interval) || 6) * 1000;
     slider.style.setProperty("--slide-ms", ms + "ms");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let i = 0, timer = null, userPaused = reduce, hoverPaused = false;
+    let i = 0, timer = null, userPaused = reduce || document.documentElement.classList.contains("a11y-nomotion"), hoverPaused = false;
 
     const show = (n) => {
       i = (n + slides.length) % slides.length;
@@ -70,6 +70,7 @@
       if (Math.abs(dx) > 45) show(dx > 0 ? i + 1 : i - 1); // RTL: swipe right → next
       x0 = null;
     });
+    document.addEventListener("a11y-motion", (e) => { if (e.detail.stop) setPaused(true); });
     setPaused(userPaused);
     show(0);
   }
