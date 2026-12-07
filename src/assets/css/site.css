@@ -169,13 +169,13 @@ p { margin: 0 0 1em; }
 .practice-card h3, .practice-card .h3 { font-size: 1.45rem; font-weight: 400; margin-bottom: 14px; }
 .practice-card p { color: var(--muted); font-size: .98rem; flex: 1; }
 .practice-card .link-arrow { align-self: flex-start; margin-top: 10px; }
-.practice-num { position: absolute; top: 28px; inset-inline-end: 30px; font: 400 2.2rem/1 var(--serif); color: var(--line); transition: color .3s; }
+.practice-num { position: absolute; top: 28px; inset-inline-end: 30px; font: 400 2.2rem/1 var(--serif); color: #8a8580; transition: color .3s; }
 .practice-card:hover { background: var(--ink) !important; color: #fff; }
 .practice-card:hover p, .practice-card:hover .eyebrow { color: rgba(255,255,255,.7); }
-.practice-card:hover .practice-num { color: rgba(255,255,255,.3); }
+.practice-card:hover .practice-num { color: rgba(255,255,255,.6); }
 .practice-card.is-featured { background: var(--ink) !important; color: #fff; }
 .practice-card.is-featured p, .practice-card.is-featured .eyebrow { color: rgba(255,255,255,.72); }
-.practice-card.is-featured .practice-num { color: rgba(255,255,255,.3); }
+.practice-card.is-featured .practice-num { color: rgba(255,255,255,.6); }
 
 /* Why us */
 .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
