@@ -131,20 +131,42 @@ collections:
     label_singular: המלצה
     folder: src/testimonials
     create: true
-    slug: "{{fields.slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}{{second}}"
     summary: "{{order}}. {{name}} – {{role}}"
     sortable_fields: [order, name]
     editor: { preview: false }
     fields:
       - { label: שם הממליץ/ה, name: name, widget: string, i18n: true }
       - { label: "תיאור קצר (למשל: רוכש דירה, קריית ים)", name: role, widget: string, required: false, i18n: true }
-      - { label: "כתובת קצרה באנגלית (רק בהמלצה חדשה, לדוגמה: david-k)", name: slug, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'], i18n: duplicate }
       - { label: "תמונה קטנה (לא חובה, ריבועית)", name: photo, widget: image, required: false, i18n: duplicate }
       - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9, i18n: duplicate }
       - { label: "להציג בעמוד הבית (עד 3 המלצות)", name: onHome, widget: boolean, default: true, i18n: duplicate }
       - { label: "להסתיר מהאתר", name: hidden, widget: boolean, default: false, i18n: duplicate }
       - { label: "המלצה לדוגמה (מוצגת רק באתר הבדיקה)", name: sample, widget: boolean, default: false, i18n: duplicate }
       - { label: ההמלצה, name: body, widget: markdown, i18n: true }
+
+  # ───────────── מהתקשורת ─────────────
+  - name: press
+    i18n: true
+    label: מהתקשורת
+    label_singular: פרסום
+    folder: src/press
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{date | date('DD/MM/YYYY')}} · {{outlet}} – {{title}}"
+    sortable_fields: [date, title]
+    editor: { preview: false }
+    fields:
+      - { label: כותרת, name: title, widget: string, i18n: true }
+      - { label: "כלי התקשורת (למשל: ידיעות אחרונות, ערוץ 12)", name: outlet, widget: string, required: false, i18n: true }
+      - { label: תאריך הפרסום, name: date, widget: datetime, date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD, i18n: duplicate }
+      - { label: סוג, name: kind, widget: select, options: [{ label: "כתבה / צילום מהעיתון", value: article }, { label: סרטון, value: video }], default: article, i18n: duplicate }
+      - { label: "צילום הכתבה (בכתבה) או תמונת כיסוי (בסרטון – לא חובה ב-YouTube)", name: image, widget: image, required: false, i18n: duplicate }
+      - { label: "קישור לסרטון (YouTube / Vimeo מתנגנים באתר; קישור אחר נפתח בלשונית חדשה)", name: video, widget: string, required: false, i18n: duplicate }
+      - { label: "קישור לכתבה המקורית (לא חובה)", name: link, widget: string, required: false, i18n: duplicate }
+      - { label: "תיאור קצר (לא חובה)", name: summary, widget: text, required: false, i18n: true }
+      - { label: להסתיר מהאתר, name: hidden, widget: boolean, default: false, i18n: duplicate }
+      - { label: "פרסום לדוגמה (מוצג רק באתר הבדיקה)", name: sample, widget: boolean, default: false, i18n: duplicate }
 
   # ───────────── הגדרות ועמודים ─────────────
   - name: settings

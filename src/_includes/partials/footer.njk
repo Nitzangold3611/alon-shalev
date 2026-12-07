@@ -29,6 +29,7 @@
         <li><a href="{{ pre }}/team/">{{ T.nav.team }}</a></li>
         {% if collections["testimonials_" + (lang or "he")].length %}<li><a href="{{ pre }}/testimonials/">{{ T.nav.testimonials }}</a></li>{% endif %}
         <li><a href="{{ pre }}/blog/">{{ T.nav.blog }}</a></li>
+        {% if collections["press_" + (lang or "he")].length %}<li><a href="{{ pre }}/press/">{{ T.nav.press }}</a></li>{% endif %}
         <li><a href="{{ pre }}/contact/">{{ T.nav.contact }}</a></li>
         <li><a href="{{ pre }}/privacy/">{{ T.footer.privacy }}</a></li>
         <li><a href="{{ pre }}/accessibility/">{{ T.footer.accessibility }}</a></li>

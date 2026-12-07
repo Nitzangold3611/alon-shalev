@@ -1,0 +1,45 @@
+---
+layout: layouts/base.njk
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/testimonial/"
+eleventyExcludeFromCollections: true
+noindex: true
+extraScript: /assets/js/testimonial-form.js
+eleventyComputed:
+  title: "{{ T.tform.title }}"
+---
+<section class="section tform-section">
+  <div class="container narrow">
+    <img src="/assets/brand/logo-mono.svg" alt="" width="56" class="center-mark">
+    <h1>{{ T.tform.h1 }}</h1>
+    <p class="lead">{{ T.tform.lead }}</p>
+    <form class="tform" data-tform novalidate data-msg='{{ T.tform | dump }}' data-lang="{{ lang }}">
+      <p class="hp" aria-hidden="true"><label>{{ T.tform.notFill }}: <input name="website" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field">
+        <label for="tf-name">{{ T.tform.name }} <span aria-hidden="true">*</span></label>
+        <input id="tf-name" name="name" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="tf-role">{{ T.tform.role }}</label>
+        <input id="tf-role" name="role" maxlength="160" placeholder="{{ T.tform.rolePh }}">
+      </div>
+      <div class="field">
+        <label for="tf-text">{{ T.tform.text }} <span aria-hidden="true">*</span></label>
+        <textarea id="tf-text" name="text" rows="6" maxlength="2000" required></textarea>
+      </div>
+      <div class="field">
+        <label for="tf-photo">{{ T.tform.photo }}</label>
+        <input id="tf-photo" name="photo" type="file" accept="image/*" aria-describedby="tf-photo-hint">
+        <p class="field-hint" id="tf-photo-hint">{{ T.tform.photoHint }}</p>
+        <div class="tform-preview" hidden><img alt=""><button type="button" class="btn btn-outline" data-remove-photo>{{ T.tform.removePhoto }}</button></div>
+      </div>
+      <div class="field check">
+        <input id="tf-consent" name="consent" type="checkbox" required>
+        <label for="tf-consent">{{ T.tform.consent }} <span aria-hidden="true">*</span></label>
+      </div>
+      <p class="tform-msg" role="alert"></p>
+      <button class="btn btn-solid" type="submit">{{ T.tform.send }}</button>
+    </form>
+    <div class="tform-done" role="status" tabindex="-1" hidden></div>
+  </div>
+</section>

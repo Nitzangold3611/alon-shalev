@@ -29,6 +29,8 @@ export default function (eleventyConfig) {
     // Sample testimonials (sample: true) show only on test builds, never on the live site
     eleventyConfig.addCollection("testimonials_" + l, (api) =>
       api.getFilteredByGlob(`src/testimonials/${l}/*.md`).filter((i) => ready(i) && !i.data.hidden && (!i.data.sample || !IS_LIVE)).sort(byOrder));
+    eleventyConfig.addCollection("press_" + l, (api) =>
+      api.getFilteredByGlob(`src/press/${l}/*.md`).filter((i) => ready(i) && !i.data.hidden && (!i.data.sample || !IS_LIVE)).sort((a, b) => b.date - a.date));
     eleventyConfig.addCollection("posts_" + l, (api) =>
       api.getFilteredByGlob(`src/blog/posts/${l}/*.md`).filter((p) => ready(p) && !p.data.draft).sort((a, b) => b.date - a.date));
   }
@@ -53,6 +55,14 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("waHref", (num = "", text = "") =>
     "https://wa.me/" + String(num).replace(/\D/g, "") + (text ? "?text=" + encodeURIComponent(text) : "")
   );
+  eleventyConfig.addFilter("videoInfo", (url = "") => {
+    const u = String(url || "").trim();
+    let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return { provider: "youtube", id: m[1], embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` };
+    m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (m) return { provider: "vimeo", id: m[1], embed: `https://player.vimeo.com/video/${m[1]}?autoplay=1&dnt=1`, thumb: "" };
+    return u ? { provider: "link", url: u } : null;
+  });
   eleventyConfig.addFilter("setKey", (obj = {}, k, v) => ({ ...obj, [k]: v }));
   eleventyConfig.addFilter("urlencode", (s = "") => encodeURIComponent(s));
   eleventyConfig.addFilter("pad2", (n) => String(n).padStart(2, "0"));

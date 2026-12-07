@@ -1,0 +1,30 @@
+---
+layout: layouts/base.njk
+pagination: { data: langs, size: 1, alias: lang, addAllPagesToCollections: true }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/press/"
+eleventyComputed:
+  title: "{{ T.press.title }}"
+  summary: "{{ T.press.summary }}"
+---
+{%- set pressL = collections["press_" + lang] -%}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ T.press.title }}</span></nav>
+    <p class="eyebrow">{{ T.press.eyebrow }}</p>
+    <h1>{{ T.press.title }}</h1>
+    <p class="hero-lead">{{ T.press.lead }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if pressL.length %}
+    <div class="press-grid">{% for it in pressL %}{% include "partials/press-item.njk" %}{% endfor %}</div>
+    {% else %}
+    <p>{{ T.press.empty }}</p>
+    {% endif %}
+  </div>
+</section>
+<dialog class="press-dialog" aria-label="{{ T.press.title }}">
+  <form method="dialog"><button class="press-dialog-close" aria-label="{{ T.press.close }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <div class="press-dialog-body"></div>
+</dialog>
