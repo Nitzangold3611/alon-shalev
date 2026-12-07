@@ -413,8 +413,12 @@ p { margin: 0 0 1em; }
 }
 
 /* ---------- Chatbot ---------- */
-.cb-launcher { position: fixed; z-index: 61; bottom: 22px; inset-inline-end: 22px; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,.28); transition: transform .25s var(--ease); }
-.cb-launcher:hover { transform: scale(1.07); }
+.cb-launcher { position: fixed; z-index: 61; bottom: 22px; inset-inline-end: 22px; height: 58px; padding: 0 8px 0 20px; border-radius: 29px; border: 0; background: var(--ink); color: #fff; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,.28); font: 500 15px var(--font); transition: transform .25s var(--ease); }
+.cb-launcher:hover { transform: translateY(-2px); }
+.cb-launcher-icon { width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
+.cb-launcher[aria-expanded="true"] .cb-launcher-label { display: none; }
+.cb-launcher[aria-expanded="true"] { padding: 0 7px; }
+.cb-avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
 .cb-panel { position: fixed; z-index: 70; bottom: 92px; inset-inline-end: 22px; width: 380px; max-width: calc(100vw - 32px); height: min(620px, calc(100vh - 120px)); background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.22); display: flex; flex-direction: column; font-size: 15px; }
 .cb-panel[hidden] { display: none; }
 .cb-head { display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; padding: 14px 16px; }
@@ -455,6 +459,8 @@ p { margin: 0 0 1em; }
 .cb-alt a { color: var(--ink); }
 @media (max-width: 980px) {
   .page-practice .cb-launcher { bottom: 76px; }
+  .cb-launcher { padding: 0 7px; }
+  .cb-launcher-label { display: none; }
 }
 @media (max-width: 640px) {
   .cb-panel { inset: 0; width: 100%; max-width: none; height: 100%; bottom: 0; border: 0; }
