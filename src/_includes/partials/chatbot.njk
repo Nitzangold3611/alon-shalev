@@ -1,0 +1,46 @@
+{% from "partials/icons.njk" import icon %}
+{# Netlify detects this static form at build time; the widget submits to it via fetch #}
+<form name="chatbot" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+  <input type="hidden" name="form-name" value="chatbot">
+  <input name="bot-field"><input name="name"><input name="phone"><input name="email">
+  <textarea name="message"></textarea><textarea name="transcript"></textarea>
+  <input name="page"><input name="consent">
+</form>
+
+<button class="cb-launcher" type="button" aria-controls="cb-panel" aria-expanded="false" data-cb-open>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+  <span class="sr-only">פתיחת צ'אט עם העוזר הדיגיטלי</span>
+</button>
+
+<section id="cb-panel" class="cb-panel" role="dialog" aria-modal="false" aria-labelledby="cb-title" hidden
+  data-welcome="{{ site.chatbotWelcome }}" data-wa="{{ site.whatsapp | waHref(site.whatsappText) }}" data-tel="{{ site.phone | telHref }}" data-phone="{{ site.phone }}">
+  <header class="cb-head">
+    <img src="/assets/brand/logo-mono-white.svg" alt="" width="28" height="31">
+    <div>
+      <h2 id="cb-title">העוזר הדיגיטלי</h2>
+      <p>{{ site.name }}</p>
+    </div>
+    <button class="cb-close" type="button" data-cb-close aria-label="סגירת הצ'אט">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="cb-log" data-cb-log role="log" aria-live="polite" aria-label="שיחה"></div>
+
+  <div class="cb-chips" data-cb-chips>
+    <button type="button" data-q="באילו תחומים המשרד עוסק?">תחומי התמחות</button>
+    <button type="button" data-q="מה כולל ליווי ברכישת דירה?">ליווי ברכישת דירה</button>
+    <button type="button" data-q="איך מגיעים למשרד?">איך מגיעים?</button>
+    <button type="button" data-handoff>השארת פרטים</button>
+  </div>
+
+  <form class="cb-input" data-cb-form>
+    <label for="cb-text" class="sr-only">כתיבת שאלה</label>
+    <textarea id="cb-text" rows="1" maxlength="1200" placeholder="כתבו שאלה…" required></textarea>
+    <button type="submit" aria-label="שליחה">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 12 4 4l3 8-3 8z" transform="matrix(-1 0 0 1 24 0)"/></svg>
+    </button>
+  </form>
+  <p class="cb-note">עוזר ממוחשב · המידע כללי ואינו ייעוץ משפטי · <a href="/privacy/" target="_blank">פרטיות</a></p>
+</section>
+<script src="/assets/js/chat.js?v={{ buildId }}" defer></script>

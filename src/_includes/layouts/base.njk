@@ -55,6 +55,7 @@
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
+  {% if site.chatbotEnabled %}{% include "partials/chatbot.njk" %}{% endif %}
   <script src="/assets/js/site.js?v={{ buildId }}" defer></script>
 </body>
 </html>

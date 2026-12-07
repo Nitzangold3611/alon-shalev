@@ -14,5 +14,7 @@
   "hours": "",
   "facebook": "https://www.facebook.com/profile.php?id=100068527955512",
   "linkedin": "",
-  "instagram": ""
+  "instagram": "",
+  "chatbotEnabled": true,
+  "chatbotWelcome": "שלום! אני העוזר הדיגיטלי של המשרד. אפשר לשאול אותי על תחומי ההתמחות, השירותים ודרכי ההתקשרות. התשובות כלליות ואינן ייעוץ משפטי."
 }
