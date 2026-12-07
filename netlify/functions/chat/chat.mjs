@@ -5,7 +5,8 @@
 // → Environment variables, scope: Functions). Never commit the key.
 import { KNOWLEDGE, SITE } from "./knowledge.generated.mjs";
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = (process.env.ANTHROPIC_MODEL || "claude-haiku-5-5").trim();
+const FALLBACK_MODEL = "claude-sonnet-5-5"; // used only if the main model is unavailable on the account
 const MAX_TURNS = 12;          // messages kept from the conversation
 const MAX_CHARS = 1200;        // per visitor message
 const MAX_TOKENS = 700;        // per answer
@@ -69,14 +70,15 @@ export default async (req, context) => {
   const messages = sanitize(body?.messages);
   if (!messages) return json(400, { error: "bad_messages" });
 
-  const key = process.env.ANTHROPIC_API_KEY;
+  // trim(): a key pasted with a trailing space/newline is rejected by the API (same as the Parco site)
+  const key = (process.env.ANTHROPIC_API_KEY || "").trim();
   if (!key) {
     console.error("chat: ANTHROPIC_API_KEY is not set");
     return json(503, { reply: FALLBACK, handoff: true, error: { source: "config", message: "ANTHROPIC_API_KEY is not set" } });
   }
 
-  try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const callClaude = (model) =>
+    fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -84,7 +86,7 @@ export default async (req, context) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: MODEL,
+        model,
         max_tokens: MAX_TOKENS,
         system: [
           { type: "text", text: SYSTEM_RULES },
@@ -94,6 +96,16 @@ export default async (req, context) => {
         messages,
       }),
     });
+
+  try {
+    let res = await callClaude(MODEL);
+    if ((res.status === 404 || res.status === 400) && MODEL !== FALLBACK_MODEL) {
+      const peek = await res.clone().text().catch(() => "");
+      if (/not_found_error|model/i.test(peek)) {
+        console.error("chat: model unavailable, falling back", MODEL, peek.slice(0, 200));
+        res = await callClaude(FALLBACK_MODEL);
+      }
+    }
 
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
