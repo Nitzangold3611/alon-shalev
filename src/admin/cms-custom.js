@@ -355,39 +355,18 @@
     setTimeout(function () { if (o.isConnected) o.remove(); }, 30000);
   }
 
-  // ---- 5. "פניות" (inquiries) link in the sidebar, with a counter of new inquiries ----
-  var leadsCount = null;
+  // ---- 5. Persistent admin menu on every screen (rail.js) + counter of new inquiries ----
+  var railScript = document.createElement("script");
+  railScript.src = "/admin/rail.js";
+  document.head.appendChild(railScript);
   function refreshLeadsCount() {
     var u = window.netlifyIdentity && netlifyIdentity.currentUser();
-    if (!u) return;
+    if (!u || !window.AsRail) return;
     u.jwt().then(function (t) { return fetch("/api/leads?count=new", { headers: { authorization: "Bearer " + t }, cache: "no-store" }); })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) { leadsCount = j.count; paintLeadsLink(); } })
+      .then(function (j) { if (j && window.AsRail) AsRail.setBadge(j.count); })
       .catch(function () {});
   }
-  function paintLeadsLink() {
-    var list = document.querySelector("[class*='-SidebarNavList']");
-    if (!list) return;
-    var link = list.querySelector(".as-leads-link");
-    if (!link) {
-      var tpl = list.querySelector("a");
-      if (!tpl) return;
-      var li = document.createElement("li");
-      link = tpl.cloneNode(false);
-      link.className = tpl.className.replace(/\bactive\b/g, "") + " as-leads-link";
-      link.removeAttribute("aria-current");
-      link.href = "/admin/leads/";
-      li.appendChild(link);
-      list.insertBefore(li, list.firstChild);
-    }
-    link.innerHTML = '<span aria-hidden="true">📥</span>&nbsp;פניות מהאתר' +
-      (leadsCount ? ' <span class="as-leads-badge">' + leadsCount + '<span class="as-sr"> חדשות</span></span>' : "");
-  }
-  var lcss = document.createElement("style");
-  lcss.textContent = ".as-leads-badge{display:inline-block;min-width:22px;padding:0 7px;margin-inline-start:8px;border-radius:11px;background:#b3261e;color:#fff;font-size:12px;line-height:22px;text-align:center;font-weight:700}.as-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}";
-  document.head.appendChild(lcss);
-  new MutationObserver(function () { if (!document.querySelector(".as-leads-link")) paintLeadsLink(); })
-    .observe(document.documentElement, { childList: true, subtree: true });
   setTimeout(refreshLeadsCount, 3000);
   setInterval(refreshLeadsCount, 120000);
 

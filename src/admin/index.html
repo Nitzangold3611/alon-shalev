@@ -45,6 +45,11 @@
       [class*="-CollectionMain"] { padding-right: 0 !important; }
       [class*="-SidebarContainer"] { position: static !important; width: auto !important; margin-bottom: 20px; }
     }
+    /* ===== Persistent menu (rail.js) replaces Decap's own sidebar on every screen ===== */
+    html.has-as-rail [class*="-SidebarContainer"] { display: none !important; }
+    html.has-as-rail #nc-root { margin-right: var(--as-rail, 250px); position: relative; min-height: 100vh; }
+    html.has-as-rail [class*="-CollectionMain"] { padding-right: 0 !important; }
+    html.has-as-rail [class*="-AppHeaderContainer"], html.has-as-rail [class*="-AppHeader-"] { right: var(--as-rail, 250px) !important; left: 0 !important; width: auto !important; }
   .as-deploy { position: fixed; z-index: 9999; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 12px 22px; font: 500 15px/1.4 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.3); direction: rtl; }
     .as-deploy.is-done { background: #1d6b36; }
     .as-deploy a { color: #fff; margin-inline-start: 10px; }
