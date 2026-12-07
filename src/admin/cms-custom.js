@@ -108,6 +108,7 @@
     blog: { folder: "src/blog/posts", fields: ["title", "author", "summary"], body: true, label: "המאמר" },
     practice: { folder: "src/practice", fields: ["title", "navTitle", "slideText", "summary", "intro", "services", "faq"], body: true, label: "תחום ההתמחות" },
     team: { folder: "src/team", fields: ["name", "role"], body: true, label: "חבר/ת הצוות" },
+    testimonials: { folder: "src/testimonials", fields: ["name", "role"], body: true, label: "ההמלצה" },
     pages: { folder: "src/pages", fields: ["title", "coordinatorName"], body: true, label: "העמוד" },
     "settings/site": { file: "src/_data/site.json", fields: ["name", "tagline", "description", "whatsappText", "address", "addressDetails", "hours", "chatbotWelcome"], label: "פרטי ההתקשרות" },
     "settings/home": { file: "src/_data/home.json", fields: ["heroTitle", "heroText", "whyTitle", "why", "aboutTitle", "aboutText", "proBonoTitle", "proBonoText", "proBonoItems", "ctaTitle", "ctaText"], label: "תכני עמוד הבית" },

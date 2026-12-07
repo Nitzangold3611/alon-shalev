@@ -15,6 +15,8 @@ export default function (eleventyConfig) {
 
   // ── Languages: Hebrew at the root, English under /en, Russian under /ru ──
   const LANGS = ["he", "en", "ru"];
+  const IS_LIVE = process.env.CONTEXT === "production";
+  eleventyConfig.addGlobalData("isLive", IS_LIVE);
   eleventyConfig.addGlobalData("langs", LANGS);
   const byOrder = (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99);
   // An item shows in a language only once it has a translated title/name
@@ -24,6 +26,9 @@ export default function (eleventyConfig) {
       api.getFilteredByGlob(`src/practice/${l}/*.md`).filter(ready).sort(byOrder));
     eleventyConfig.addCollection("team_" + l, (api) =>
       api.getFilteredByGlob(`src/team/${l}/*.md`).filter(ready).sort(byOrder));
+    // Sample testimonials (sample: true) show only on test builds, never on the live site
+    eleventyConfig.addCollection("testimonials_" + l, (api) =>
+      api.getFilteredByGlob(`src/testimonials/${l}/*.md`).filter((i) => ready(i) && !i.data.hidden && (!i.data.sample || !IS_LIVE)).sort(byOrder));
     eleventyConfig.addCollection("posts_" + l, (api) =>
       api.getFilteredByGlob(`src/blog/posts/${l}/*.md`).filter((p) => ready(p) && !p.data.draft).sort((a, b) => b.date - a.date));
   }

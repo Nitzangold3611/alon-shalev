@@ -124,6 +124,28 @@ collections:
       - { label: דוא"ל, name: email, widget: string, required: false, i18n: duplicate }
       - { label: ביוגרפיה, name: body, widget: markdown, i18n: true }
 
+  # ───────────── ממליצים ─────────────
+  - name: testimonials
+    i18n: true
+    label: ממליצים
+    label_singular: המלצה
+    folder: src/testimonials
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{order}}. {{name}} – {{role}}"
+    sortable_fields: [order, name]
+    editor: { preview: false }
+    fields:
+      - { label: שם הממליץ/ה, name: name, widget: string, i18n: true }
+      - { label: "תיאור קצר (למשל: רוכש דירה, קריית ים)", name: role, widget: string, required: false, i18n: true }
+      - { label: "כתובת קצרה באנגלית (רק בהמלצה חדשה, לדוגמה: david-k)", name: slug, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'אותיות אנגליות קטנות, מספרים ומקפים בלבד'], i18n: duplicate }
+      - { label: "תמונה קטנה (לא חובה, ריבועית)", name: photo, widget: image, required: false, i18n: duplicate }
+      - { label: "סדר הופעה (1 = ראשון)", name: order, widget: number, value_type: int, default: 9, i18n: duplicate }
+      - { label: "להציג בעמוד הבית (עד 3 המלצות)", name: onHome, widget: boolean, default: true, i18n: duplicate }
+      - { label: "להסתיר מהאתר", name: hidden, widget: boolean, default: false, i18n: duplicate }
+      - { label: "המלצה לדוגמה (מוצגת רק באתר הבדיקה)", name: sample, widget: boolean, default: false, i18n: duplicate }
+      - { label: ההמלצה, name: body, widget: markdown, i18n: true }
+
   # ───────────── הגדרות ועמודים ─────────────
   - name: settings
     i18n:

@@ -27,6 +27,7 @@
       <h2 class="footer-h">{{ T.footer.nav }}</h2>
       <ul class="footer-links">
         <li><a href="{{ pre }}/team/">{{ T.nav.team }}</a></li>
+        {% if collections["testimonials_" + (lang or "he")].length %}<li><a href="{{ pre }}/testimonials/">{{ T.nav.testimonials }}</a></li>{% endif %}
         <li><a href="{{ pre }}/blog/">{{ T.nav.blog }}</a></li>
         <li><a href="{{ pre }}/contact/">{{ T.nav.contact }}</a></li>
         <li><a href="{{ pre }}/privacy/">{{ T.footer.privacy }}</a></li>

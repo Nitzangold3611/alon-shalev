@@ -1,0 +1,26 @@
+---
+layout: layouts/base.njk
+pagination: { data: langs, size: 1, alias: lang, addAllPagesToCollections: true }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/testimonials/"
+eleventyComputed:
+  title: "{{ T.testimonials.title }}"
+  summary: "{{ T.testimonials.summary }}"
+---
+{%- set testimonialsL = collections["testimonials_" + lang] -%}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ T.testimonials.title }}</span></nav>
+    <p class="eyebrow">{{ T.testimonials.eyebrow }}</p>
+    <h1>{{ T.testimonials.title }}</h1>
+    <p class="hero-lead">{{ T.testimonials.lead }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if testimonialsL.length %}
+    <div class="testimonial-grid">{% for q in testimonialsL %}{% include "partials/testimonial.njk" %}{% endfor %}</div>
+    {% else %}
+    <p>{{ T.testimonials.empty }}</p>
+    {% endif %}
+  </div>
+</section>

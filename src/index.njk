@@ -154,6 +154,25 @@ permalink: "{{ '' if lang == 'he' else '/' + lang }}/"
   </div>
 </section>
 
+{# ── Testimonials ───────────────────────────── #}
+{%- set testimonialsL = collections["testimonials_" + lang] -%}
+{%- set homeT = testimonialsL | withData("onHome") -%}
+{%- if homeT.length < 3 %}{% set homeT = testimonialsL %}{% endif -%}
+{% if homeT.length %}
+<section class="section testimonials-home">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">{{ T.testimonials.eyebrow }}</p>
+      <h2 class="section-title">{{ T.testimonials.homeTitle }}</h2>
+    </header>
+    <div class="testimonial-grid">
+      {% for q in homeT | limit(3) %}{% include "partials/testimonial.njk" %}{% endfor %}
+    </div>
+    <p class="testimonials-more"><a class="link-arrow" href="{{ pre }}/testimonials/">{{ T.testimonials.all }} {{ icon("arrow", 18) }}</a></p>
+  </div>
+</section>
+{% endif %}
+
 {# ── Blog ───────────────────────────────────── #}
 {% if postsL.length %}
 <section class="section section-alt">
