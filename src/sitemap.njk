@@ -1,0 +1,14 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{%- set base = site.he.url %}
+{%- for p in collections.all %}{% if p.url and not ("/thanks/" in p.url) and not (".html" in p.url) and not (".json" in p.url) %}
+  <url>
+    <loc>{{ p.url | absUrl(base) }}</loc>
+    {%- for a in p.url | alternates(collections.all) %}
+    <xhtml:link rel="alternate" hreflang="{{ a.lang }}" href="{{ a.url | absUrl(base) }}"/>{% endfor %}
+  </url>{% endif %}{% endfor %}
+</urlset>

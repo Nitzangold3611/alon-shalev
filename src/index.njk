@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 bodyClass: page-home
-pagination: { data: langs, size: 1, alias: lang }
+pagination: { data: langs, size: 1, alias: lang, addAllPagesToCollections: true }
 permalink: "{{ '' if lang == 'he' else '/' + lang }}/"
 ---
 {% from "partials/icons.njk" import icon %}

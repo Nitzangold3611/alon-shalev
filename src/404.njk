@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-pagination: { data: langs, size: 1, alias: lang }
+pagination: { data: langs, size: 1, alias: lang, addAllPagesToCollections: true }
 permalink: "{{ '' if lang == 'he' else '/' + lang }}/404.html"
 eleventyExcludeFromCollections: true
 eleventyComputed:
