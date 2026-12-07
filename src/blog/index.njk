@@ -1,30 +1,34 @@
 ---
 layout: layouts/base.njk
-title: בלוג
-summary: מאמרים ועדכונים מאת אלון שלו ושות' – דיני מקרקעין, התחדשות עירונית, ליטיגציה, צוואות וירושות ועוד.
-permalink: /blog/
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/blog/"
+eleventyComputed:
+  title: "{{ T.blog.title }}"
+  summary: "{{ T.blog.summary }}"
 ---
+{%- set practiceL = collections["practice_" + lang] -%}
+{%- set postsL = collections["posts_" + lang] -%}
 {% from "partials/icons.njk" import icon %}
 <section class="page-hero">
   <div class="container page-hero-inner">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">בלוג</span></nav>
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ T.blog.title }}</span></nav>
     <p class="eyebrow">Insights</p>
-    <h1>בלוג</h1>
-    <p class="hero-lead">מאמרים, עדכוני חקיקה ופסיקה וטיפים מעשיים – בעיקר בעולם הנדל"ן.</p>
+    <h1>{{ T.blog.title }}</h1>
+    <p class="hero-lead">{{ T.blog.lead }}</p>
   </div>
 </section>
 <section class="section">
   <div class="container">
-    {% if collections.posts.length %}
-    <div class="filter" role="group" aria-label="סינון לפי תחום">
-      <button type="button" class="chip is-active" data-filter="" aria-pressed="true">הכול</button>
-      {% for p in collections.practice %}{% if (collections.posts | whereArea(p.fileSlug)).length %}<button type="button" class="chip" data-filter="{{ p.fileSlug }}" aria-pressed="false">{{ p.data.navTitle }}</button>{% endif %}{% endfor %}
+    {% if postsL.length %}
+    <div class="filter" role="group" aria-label="{{ T.blog.filter }}">
+      <button type="button" class="chip is-active" data-filter="" aria-pressed="true">{{ T.blog.all }}</button>
+      {% for p in practiceL %}{% if (postsL | whereArea(p.fileSlug)).length %}<button type="button" class="chip" data-filter="{{ p.fileSlug }}" aria-pressed="false">{{ p.data.navTitle }}</button>{% endif %}{% endfor %}
     </div>
     <div class="post-grid" data-posts>
-      {% for post in collections.posts %}{% include "partials/post-card.njk" %}{% endfor %}
+      {% for post in postsL %}{% include "partials/post-card.njk" %}{% endfor %}
     </div>
     {% else %}
-    <p>מאמרים יתפרסמו כאן בקרוב.</p>
+    <p>{{ T.blog.soon }}</p>
     {% endif %}
   </div>
 </section>

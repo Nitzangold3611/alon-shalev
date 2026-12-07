@@ -3,17 +3,18 @@ layout: layouts/base.njk
 bodyClass: page-practice
 ---
 {% from "partials/icons.njk" import icon %}
-{%- set waText = "שלום, אשמח לקבל פרטים בנושא " + navTitle -%}
+{%- set waText = T.practice.waText + " " + navTitle -%}
+{%- set practiceL = collections["practice_" + lang] -%}
 <section class="page-hero{% if image %} has-image{% endif %}">
   {% if image %}<img class="page-hero-img" src="{{ image }}" alt="" fetchpriority="high">{% endif %}
   <div class="container page-hero-inner">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <a href="/practice/">תחומי התמחות</a> / <span aria-current="page">{{ navTitle }}</span></nav>
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <a href="{{ pre }}/practice/">{{ T.nav.practice }}</a> / <span aria-current="page">{{ navTitle }}</span></nav>
     <p class="eyebrow">{{ labelEn }}</p>
     <h1>{{ title }}</h1>
     {% if intro %}<p class="hero-lead">{{ intro }}</p>{% endif %}
     <div class="btn-row">
-      <a class="btn {{ 'btn-light' if image else 'btn-solid' }}" href="#lead">להשארת פרטים</a>
-      <a class="btn {{ 'btn-ghost-light' if image else 'btn-outline' }}" href="{{ site.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} וואטסאפ</a>
+      <a class="btn {{ 'btn-light' if image else 'btn-solid' }}" href="#lead">{{ T.practice.leaveDetails }}</a>
+      <a class="btn {{ 'btn-ghost-light' if image else 'btn-outline' }}" href="{{ s.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} {{ T.whatsapp }}</a>
     </div>
   </div>
 </section>
@@ -24,7 +25,7 @@ bodyClass: page-practice
       {{ content | safe }}
 
       {% if services.length %}
-      <h2 class="section-title small">במה אנחנו מטפלים</h2>
+      <h2 class="section-title small">{{ T.practice.services }}</h2>
       <ol class="service-list">
         {% for s in services %}
         <li><span class="num" aria-hidden="true">{{ loop.index | pad2 }}</span><div><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div></li>
@@ -33,7 +34,7 @@ bodyClass: page-practice
       {% endif %}
 
       {% if faq.length %}
-      <h2 class="section-title small">שאלות נפוצות</h2>
+      <h2 class="section-title small">{{ T.practice.faq }}</h2>
       <div class="faq">
         {% for f in faq %}<details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>{% endfor %}
       </div>
@@ -41,11 +42,11 @@ bodyClass: page-practice
     </div>
 
     <aside class="lead-box" id="lead" aria-labelledby="lead-title">
-      <h2 id="lead-title">רוצים לבדוק את המקרה שלכם?</h2>
-      <p>השאירו פרטים ונחזור אליכם בהקדם, או דברו איתנו ישירות:</p>
+      <h2 id="lead-title">{{ T.practice.boxTitle }}</h2>
+      <p>{{ T.practice.boxText }}</p>
       <div class="lead-actions">
-        <a class="btn btn-solid" href="{{ site.phone | telHref }}">{{ icon("phone", 18) }} <span dir="ltr">{{ site.phone }}</span></a>
-        <a class="btn btn-outline" href="{{ site.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} וואטסאפ</a>
+        <a class="btn btn-solid" href="{{ s.phone | telHref }}">{{ icon("phone", 18) }} <span dir="ltr">{{ s.phone }}</span></a>
+        <a class="btn btn-outline" href="{{ s.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} {{ T.whatsapp }}</a>
       </div>
       {% set formId = "lead" %}{% set compact = true %}{% set formArea = page.fileSlug %}
       {% include "partials/contact-form.njk" %}
@@ -53,11 +54,11 @@ bodyClass: page-practice
   </div>
 </section>
 
-{%- set related = collections.posts | whereArea(page.fileSlug) | limit(3) -%}
+{%- set related = collections["posts_" + lang] | whereArea(page.fileSlug) | limit(3) -%}
 {% if related.length %}
 <section class="section section-alt">
   <div class="container">
-    <h2 class="section-title">מאמרים בנושא {{ navTitle }}</h2>
+    <h2 class="section-title">{{ T.practice.postsAbout }} {{ navTitle }}</h2>
     <div class="post-grid">{% for post in related %}{% include "partials/post-card.njk" %}{% endfor %}</div>
   </div>
 </section>
@@ -65,14 +66,14 @@ bodyClass: page-practice
 
 <section class="section">
   <div class="container">
-    <h2 class="section-title small">תחומי התמחות נוספים</h2>
+    <h2 class="section-title small">{{ T.practice.moreAreas }}</h2>
     <ul class="chips">
-      {% for p in collections.practice | excludeUrl(page.url) %}<li><a href="{{ p.url }}">{{ p.data.navTitle }}</a></li>{% endfor %}
+      {% for p in practiceL | excludeUrl(page.url) %}<li><a href="{{ p.url }}">{{ p.data.navTitle }}</a></li>{% endfor %}
     </ul>
   </div>
 </section>
 
-<div class="mobile-bar" aria-label="יצירת קשר מהירה">
-  <a href="{{ site.phone | telHref }}">{{ icon("phone", 20) }} חיוג</a>
-  <a href="{{ site.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 20) }} וואטסאפ</a>
+<div class="mobile-bar" aria-label="{{ T.practice.quick }}">
+  <a href="{{ s.phone | telHref }}">{{ icon("phone", 20) }} {{ T.practice.call }}</a>
+  <a href="{{ s.whatsapp | waHref(waText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 20) }} {{ T.whatsapp }}</a>
 </div>

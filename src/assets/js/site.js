@@ -1,3 +1,4 @@
+const TT = window.T || {};
 (() => {
   // Header: scrolled state + mobile menu
   const header = document.querySelector("[data-header]");
@@ -49,7 +50,7 @@
       slider.classList.toggle("is-paused", p);
       if (pauseBtn) {
         pauseBtn.setAttribute("aria-pressed", String(p));
-        pauseBtn.setAttribute("aria-label", p ? "הפעלת החלפה אוטומטית" : "עצירת החלפה אוטומטית");
+        pauseBtn.setAttribute("aria-label", p ? (TT.play || "הפעלת החלפה אוטומטית") : (TT.pause || "עצירת החלפה אוטומטית"));
       }
       restart();
     };
@@ -67,7 +68,7 @@
     slider.addEventListener("touchend", (e) => {
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 45) show(dx > 0 ? i + 1 : i - 1); // RTL: swipe right → next
+      if (Math.abs(dx) > 45) show((dx > 0) === (document.dir === "rtl") ? i + 1 : i - 1); // RTL: swipe right → next; LTR: swipe left → next
       x0 = null;
     });
     document.addEventListener("a11y-motion", (e) => { if (e.detail.stop) setPaused(true); });
@@ -94,7 +95,7 @@
   document.querySelectorAll("[data-copy]").forEach((btn) =>
     btn.addEventListener("click", async () => {
       const msg = btn.parentElement.querySelector(".copy-msg");
-      try { await navigator.clipboard.writeText(btn.dataset.copy); if (msg) msg.textContent = "הקישור הועתק"; }
+      try { await navigator.clipboard.writeText(btn.dataset.copy); if (msg) msg.textContent = (TT.copied || "הקישור הועתק"); }
       catch { if (msg) msg.textContent = btn.dataset.copy; }
       setTimeout(() => msg && (msg.textContent = ""), 2500);
     })
@@ -110,10 +111,10 @@
     if (el.textContent.trim().length < 380) return;
     el.classList.add("is-clamped");
     const b = document.createElement("button");
-    b.type = "button"; b.className = "bio-toggle"; b.textContent = "קרא/י עוד"; b.setAttribute("aria-expanded", "false");
+    b.type = "button"; b.className = "bio-toggle"; b.textContent = (TT.readMore || "קרא/י עוד"); b.setAttribute("aria-expanded", "false");
     b.addEventListener("click", () => {
       const open = el.classList.toggle("is-clamped") === false;
-      b.textContent = open ? "הצג פחות" : "קרא/י עוד";
+      b.textContent = open ? (TT.readLess || "הצג פחות") : (TT.readMore || "קרא/י עוד");
       b.setAttribute("aria-expanded", String(open));
     });
     el.after(b);
@@ -140,7 +141,7 @@
     const n = document.createElement("div");
     n.className = "update-notice";
     n.setAttribute("role", "status");
-    n.innerHTML = 'האתר עודכן. <button type="button">רענון</button>';
+    n.innerHTML = (TT.updated || "האתר עודכן.") + ' <button type="button">' + (TT.refresh || "רענון") + "</button>";
     n.querySelector("button").addEventListener("click", () => location.reload());
     document.body.appendChild(n);
   };

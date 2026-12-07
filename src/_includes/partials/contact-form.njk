@@ -1,37 +1,39 @@
 {#- params: formArea (slug or ""), compact (bool), formId -#}
-<form class="contact-form{% if compact %} is-compact{% endif %}" name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field">
+{%- set practiceL = collections["practice_" + (lang or "he")] -%}
+<form class="contact-form{% if compact %} is-compact{% endif %}" name="contact" method="POST" action="{{ pre }}/thanks/" data-netlify="true" netlify-honeypot="bot-field">
   <input type="hidden" name="form-name" value="contact">
   <input type="hidden" name="page" value="{{ page.url }}">
-  <p class="hp" aria-hidden="true"><label>לא למילוי: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+  <input type="hidden" name="lang" value="{{ lang or 'he' }}">
+  <p class="hp" aria-hidden="true"><label>{{ T.form.notFill }}: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
   <div class="field">
-    <label for="{{ formId }}-name">שם מלא <span aria-hidden="true">*</span></label>
+    <label for="{{ formId }}-name">{{ T.form.name }} <span aria-hidden="true">*</span></label>
     <input id="{{ formId }}-name" name="name" type="text" autocomplete="name" required>
   </div>
   <div class="field">
-    <label for="{{ formId }}-phone">טלפון <span aria-hidden="true">*</span></label>
+    <label for="{{ formId }}-phone">{{ T.form.phone }} <span aria-hidden="true">*</span></label>
     <input id="{{ formId }}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required dir="ltr">
   </div>
   <div class="field">
-    <label for="{{ formId }}-email">דוא"ל</label>
+    <label for="{{ formId }}-email">{{ T.form.email }}</label>
     <input id="{{ formId }}-email" name="email" type="email" autocomplete="email" dir="ltr">
   </div>
   <div class="field">
-    <label for="{{ formId }}-area">נושא הפנייה</label>
+    <label for="{{ formId }}-area">{{ T.form.topic }}</label>
     <select id="{{ formId }}-area" name="area">
-      <option value="">בחירת תחום</option>
-      {% for p in collections.practice %}<option value="{{ p.data.navTitle }}" {% if p.fileSlug == formArea %}selected{% endif %}>{{ p.data.navTitle }}</option>{% endfor %}
-      <option value="אחר">אחר</option>
+      <option value="">{{ T.form.chooseArea }}</option>
+      {% for p in practiceL %}<option value="{{ p.data.navTitle }}" {% if p.fileSlug == formArea %}selected{% endif %}>{{ p.data.navTitle }}</option>{% endfor %}
+      <option value="{{ T.form.other }}">{{ T.form.other }}</option>
     </select>
   </div>
   <div class="field field-wide">
-    <label for="{{ formId }}-msg">הודעה</label>
+    <label for="{{ formId }}-msg">{{ T.form.message }}</label>
     <textarea id="{{ formId }}-msg" name="message" rows="{{ 3 if compact else 5 }}"></textarea>
   </div>
   <div class="field field-wide check">
-    <input id="{{ formId }}-consent" name="consent" type="checkbox" value="מאשר/ת" required>
-    <label for="{{ formId }}-consent">קראתי ואני מאשר/ת את <a href="/privacy/" target="_blank">מדיניות הפרטיות</a> ומסכים/ה לשימוש בפרטים לצורך מענה לפנייה. <span aria-hidden="true">*</span></label>
+    <input id="{{ formId }}-consent" name="consent" type="checkbox" value="{{ T.form.consentValue }}" required>
+    <label for="{{ formId }}-consent">{{ T.form.consentPre }} <a href="{{ pre }}/privacy/" target="_blank">{{ T.form.consentLink }}</a> {{ T.form.consentPost }} <span aria-hidden="true">*</span></label>
   </div>
   <div class="field-wide">
-    <button class="btn btn-solid" type="submit">שליחה</button>
+    <button class="btn btn-solid" type="submit">{{ T.form.send }}</button>
   </div>
 </form>

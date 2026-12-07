@@ -24,13 +24,13 @@ const clean = (s = "") =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-const site = readJSON(src("_data", "site.json"));
-const home = readJSON(src("_data", "home.json"));
+const site = readJSON(src("_data", "site.json")).he; // Hebrew is the source; the bot answers in the visitor's language
+const home = readJSON(src("_data", "home.json")).he;
 const baseUrl = (site.url || "").replace(/\/$/, "");
 
-const practice = readDir(src("practice")).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
-const team = readDir(src("team")).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
-const posts = readDir(src("blog", "posts"))
+const practice = readDir(src("practice", "he")).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const team = readDir(src("team", "he")).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const posts = readDir(src("blog", "posts", "he"))
   .filter((p) => !p.data.draft)
   .sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 

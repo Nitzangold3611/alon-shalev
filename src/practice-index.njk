@@ -1,28 +1,30 @@
 ---
 layout: layouts/base.njk
-title: תחומי התמחות
-summary: תחומי ההתמחות של אלון שלו ושות' – דיני מקרקעין, התחדשות עירונית, ליטיגציה, הוצאה לפועל, צוואות וירושות, חברות ודיני עבודה.
-permalink: /practice/
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/practice/"
+eleventyComputed:
+  title: "{{ T.practice.pageTitle }}"
+  summary: "{{ T.practice.pageSummary }}"
 ---
 {% from "partials/icons.njk" import icon %}
 <section class="page-hero">
   <div class="container page-hero-inner">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">בית</a> / <span aria-current="page">תחומי התמחות</span></nav>
+    <nav class="crumbs" aria-label="{{ T.crumbs }}"><a href="{{ pre }}/">{{ T.nav.home }}</a> / <span aria-current="page">{{ T.practice.pageTitle }}</span></nav>
     <p class="eyebrow">Practice Areas</p>
-    <h1>תחומי התמחות</h1>
-    <p class="hero-lead">דיני מקרקעין והתחדשות עירונית הם לב העשייה של המשרד – ולצדם מגוון תחומים משלימים.</p>
+    <h1>{{ T.practice.pageTitle }}</h1>
+    <p class="hero-lead">{{ T.practice.lead }}</p>
   </div>
 </section>
 <section class="section">
   <div class="container">
     <div class="practice-grid">
-      {% for p in collections.practice %}
+      {% for p in collections["practice_" + lang] %}
       <article class="practice-card{% if p.data.featured %} is-featured{% endif %}">
         <span class="practice-num" aria-hidden="true">{{ loop.index | pad2 }}</span>
         <p class="eyebrow">{{ p.data.labelEn }}</p>
         <h2 class="h3">{{ p.data.navTitle }}</h2>
         <p>{{ p.data.summary }}</p>
-        <a class="link-arrow" href="{{ p.url }}" aria-label="לפרטים נוספים על {{ p.data.navTitle }}">לפרטים נוספים {{ icon("arrow", 18) }}</a>
+        <a class="link-arrow" href="{{ p.url }}" aria-label="{{ T.moreAbout }} {{ p.data.navTitle }}">{{ T.more }} {{ icon("arrow", 18) }}</a>
       </article>
       {% endfor %}
     </div>

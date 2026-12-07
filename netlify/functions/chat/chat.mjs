@@ -41,8 +41,22 @@ const json = (status, body) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-const FALLBACK =
-  "מצטערים, העוזר הדיגיטלי לא זמין כרגע. אפשר להשאיר פרטים בטופס ונחזור אליך בהקדם.";
+const FALLBACKS = {
+  he: "מצטערים, העוזר הדיגיטלי לא זמין כרגע. אפשר להשאיר פרטים בטופס ונחזור אליך בהקדם.",
+  en: "Sorry, the digital assistant is not available right now. You can leave your details in the form and we'll get back to you soon.",
+  ru: "Извините, цифровой помощник сейчас недоступен. Оставьте данные в форме, и мы скоро свяжемся с вами.",
+};
+const BUSY = {
+  he: "התקבלו הרבה הודעות בזמן קצר. נסו שוב בעוד כמה דקות, או השאירו פרטים בטופס.",
+  en: "Too many messages in a short time. Please try again in a few minutes, or leave your details in the form.",
+  ru: "Слишком много сообщений за короткое время. Попробуйте через несколько минут или оставьте данные в форме.",
+};
+// The site has Hebrew (root), English (/en) and Russian (/ru) versions; the knowledge is in Hebrew
+const LANG_NOTE = {
+  he: "",
+  en: "\n\nהגולש נמצא בגרסה האנגלית של האתר: ענה/י באנגלית (אלא אם כתב בשפה אחרת). בקישורים לעמודי האתר הוסף/י /en לפני הנתיב (למשל /en/practice/real-estate/). את שם המשרד כתוב/י Alon Shalev & Co.",
+  ru: "\n\nהגולש נמצא בגרסה הרוסית של האתר: ענה/י ברוסית (אלא אם כתב בשפה אחרת). בקישורים לעמודי האתר הוסף/י /ru לפני הנתיב (למשל /ru/practice/real-estate/). את שם המשרד כתוב/י «Алон Шалев и партнёры».",
+};
 
 export function sanitize(messages) {
   if (!Array.isArray(messages)) return null;
@@ -61,12 +75,11 @@ export default async (req, context) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
   const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "unknown";
-  if (rateLimited(ip)) {
-    return json(429, { reply: "התקבלו הרבה הודעות בזמן קצר. נסו שוב בעוד כמה דקות, או השאירו פרטים בטופס.", handoff: true });
-  }
-
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "bad_json" }); }
+  const lang = ["he", "en", "ru"].includes(body?.lang) ? body.lang : "he";
+  const FALLBACK = FALLBACKS[lang];
+  if (rateLimited(ip)) return json(429, { reply: BUSY[lang], handoff: true });
   const messages = sanitize(body?.messages);
   if (!messages) return json(400, { error: "bad_messages" });
 
@@ -89,7 +102,7 @@ export default async (req, context) => {
         model,
         max_tokens: MAX_TOKENS,
         system: [
-          { type: "text", text: SYSTEM_RULES },
+          { type: "text", text: SYSTEM_RULES + LANG_NOTE[lang] },
           // Site content is identical for every visitor → cached (much cheaper)
           { type: "text", text: `מידע מהאתר:\n\n${KNOWLEDGE}`, cache_control: { type: "ephemeral" } },
         ],

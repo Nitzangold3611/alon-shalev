@@ -1,14 +1,16 @@
 ---
 layout: layouts/base.njk
-title: תודה
-permalink: /thanks/
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/thanks/"
 eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ T.thanks.title }}"
 ---
 <section class="section">
   <div class="container narrow center">
     <img src="/assets/brand/logo-mono.svg" alt="" width="70" class="center-mark">
-    <h1>תודה! פנייתך התקבלה</h1>
-    <p class="lead">נחזור אליך בהקדם. לשאלה דחופה אפשר להתקשר ל-<a href="{{ site.phone | telHref }}" dir="ltr">{{ site.phone }}</a>.</p>
-    <a class="btn btn-solid" href="/">חזרה לדף הבית</a>
+    <h1>{{ T.thanks.h1 }}</h1>
+    <p class="lead">{{ T.thanks.text }}<a href="{{ s.phone | telHref }}" dir="ltr">{{ s.phone }}</a>.</p>
+    <a class="btn btn-solid" href="{{ pre }}/">{{ T.thanks.back }}</a>
   </div>
 </section>

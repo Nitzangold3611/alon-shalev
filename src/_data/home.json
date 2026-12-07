@@ -1,38 +1,108 @@
 {
-  "heroKicker": "Real Estate · Urban Renewal · Litigation",
-  "heroTitle": "ליווי משפטי לעסקאות נדל\"ן, מהמשא ומתן ועד קבלת המפתח",
-  "heroText": "משרד עורכי דין וגישור המתמחה בדיני מקרקעין ובהתחדשות עירונית – עם ראייה מלאה של העסקה, הנכס והאנשים שמאחוריו.",
-  "motto": "It happens because we make it happen",
-  "slideSeconds": 6,
-  "whyTitle": "למה לבחור בנו",
-  "why": [
-    {
-      "title": "התמחות בנדל\"ן",
-      "text": "דיני מקרקעין והתחדשות עירונית הם לב העשייה של המשרד – יד שנייה, רכישה מקבלן, מחיר למשתכן, תמ\"א 38 ופינוי בינוי."
-    },
-    {
-      "title": "ליווי מקצה לקצה",
-      "text": "מבדיקות מקדימות ומשא ומתן, דרך עריכת ההסכם והדיווח לרשויות – ועד מסירת החזקה ורישום הזכויות על שמכם."
-    },
-    {
-      "title": "צוות מקצועי משלים",
-      "text": "המשרד עובד בשיתוף פעולה עם מהנדסים ואדריכלים, לבדיקות ליקויי בנייה ולרישום ותיקון בתים משותפים."
-    },
-    {
-      "title": "גישור לצד ליטיגציה",
-      "text": "כשאפשר – מגיעים להסכמות בגישור ובמשא ומתן. כשצריך – מייצגים בכל הערכאות המשפטיות."
-    }
-  ],
-  "aboutTitle": "המשרד",
-  "aboutText": "אלון שלו ושות' הוא משרד עורכי דין וגישור הממוקם בקריית מוצקין. המשרד מייצג רוכשים, מוכרים, בעלי דירות ויזמים בעסקאות מקרקעין ובפרויקטים של התחדשות עירונית, ולצד זאת עוסק בליטיגציה, בהוצאה לפועל, בצוואות וירושות ובליווי חברות.",
-  "aboutImage": "/assets/uploads/team-group.webp",
-  "proBonoTitle": "פרו בונו",
-  "proBonoText": "הסיוע לזולת וערבות הדדית הם ערך עליון במשרדנו. לצד הטיפול השוטף, המשרד מעניק סיוע משפטי ללא תמורה לארגונים ולפרטיים מעוטי יכולת. משרדנו מלווה מזה מספר שנים את ארגון שי\"ל בערים שונות ופועל במסגרת \"שכר מצווה\" – ארגון מטעם לשכת עורכי הדין – לסיוע לאזרחים במיצוי זכויותיהם מול מעסיקים וגופים ממשלתיים.",
-  "proBonoItems": [
-    "ייעוץ משפטי ראשוני לאוכלוסיות מוחלשות",
-    "הרצאות והדרכות לתאגידים וארגונים לשירות לאזרח",
-    "ליווי ארגון שי\"ל ופעילות בעמותת \"שכר מצווה\""
-  ],
-  "ctaTitle": "רוצים לדבר? אנחנו כאן",
-  "ctaText": "השאירו פרטים או שלחו הודעת וואטסאפ, ונחזור אליכם בהקדם."
+  "he": {
+    "heroKicker": "Real Estate · Urban Renewal · Litigation",
+    "heroTitle": "ליווי משפטי לעסקאות נדל\"ן, מהמשא ומתן ועד קבלת המפתח",
+    "heroText": "משרד עורכי דין וגישור המתמחה בדיני מקרקעין ובהתחדשות עירונית – עם ראייה מלאה של העסקה, הנכס והאנשים שמאחוריו.",
+    "motto": "It happens because we make it happen",
+    "slideSeconds": 6,
+    "whyTitle": "למה לבחור בנו",
+    "why": [
+      {
+        "title": "התמחות בנדל\"ן",
+        "text": "דיני מקרקעין והתחדשות עירונית הם לב העשייה של המשרד – יד שנייה, רכישה מקבלן, מחיר למשתכן, תמ\"א 38 ופינוי בינוי."
+      },
+      {
+        "title": "ליווי מקצה לקצה",
+        "text": "מבדיקות מקדימות ומשא ומתן, דרך עריכת ההסכם והדיווח לרשויות – ועד מסירת החזקה ורישום הזכויות על שמכם."
+      },
+      {
+        "title": "צוות מקצועי משלים",
+        "text": "המשרד עובד בשיתוף פעולה עם מהנדסים ואדריכלים, לבדיקות ליקויי בנייה ולרישום ותיקון בתים משותפים."
+      },
+      {
+        "title": "גישור לצד ליטיגציה",
+        "text": "כשאפשר – מגיעים להסכמות בגישור ובמשא ומתן. כשצריך – מייצגים בכל הערכאות המשפטיות."
+      }
+    ],
+    "aboutTitle": "המשרד",
+    "aboutText": "אלון שלו ושות' הוא משרד עורכי דין וגישור הממוקם בקריית מוצקין. המשרד מייצג רוכשים, מוכרים, בעלי דירות ויזמים בעסקאות מקרקעין ובפרויקטים של התחדשות עירונית, ולצד זאת עוסק בליטיגציה, בהוצאה לפועל, בצוואות וירושות ובליווי חברות.",
+    "aboutImage": "/assets/uploads/team-group.webp",
+    "proBonoTitle": "פרו בונו",
+    "proBonoText": "הסיוע לזולת וערבות הדדית הם ערך עליון במשרדנו. לצד הטיפול השוטף, המשרד מעניק סיוע משפטי ללא תמורה לארגונים ולפרטיים מעוטי יכולת. משרדנו מלווה מזה מספר שנים את ארגון שי\"ל בערים שונות ופועל במסגרת \"שכר מצווה\" – ארגון מטעם לשכת עורכי הדין – לסיוע לאזרחים במיצוי זכויותיהם מול מעסיקים וגופים ממשלתיים.",
+    "proBonoItems": [
+      "ייעוץ משפטי ראשוני לאוכלוסיות מוחלשות",
+      "הרצאות והדרכות לתאגידים וארגונים לשירות לאזרח",
+      "ליווי ארגון שי\"ל ופעילות בעמותת \"שכר מצווה\""
+    ],
+    "ctaTitle": "רוצים לדבר? אנחנו כאן",
+    "ctaText": "השאירו פרטים או שלחו הודעת וואטסאפ, ונחזור אליכם בהקדם."
+  },
+  "en": {
+    "heroTitle": "Legal guidance for real estate deals, from negotiation to receiving the keys",
+    "heroText": "A law and mediation office specializing in real estate law and urban renewal, with a complete view of the deal, the property and the people behind it.",
+    "whyTitle": "Why choose us",
+    "why": [
+      {
+        "title": "Real estate expertise",
+        "text": "Real estate law and urban renewal are at the heart of our work: resale apartments, purchases from developers, \"Mechir LaMishtaken\" (government-subsidized housing), TAMA 38 and Pinui-Binui."
+      },
+      {
+        "title": "End-to-end guidance",
+        "text": "From due diligence and negotiation, through drafting the agreement and reporting to the authorities, to the handover of possession and registering the rights in your name."
+      },
+      {
+        "title": "A complementary professional team",
+        "text": "We work together with engineers and architects on construction-defect inspections and on registering and amending condominiums."
+      },
+      {
+        "title": "Mediation alongside litigation",
+        "text": "When possible, we reach agreements through mediation and negotiation. When needed, we represent clients in every court."
+      }
+    ],
+    "aboutTitle": "The office",
+    "aboutText": "Alon Shalev & Co. is a law and mediation office located in Kiryat Motzkin. The office represents buyers, sellers, apartment owners and developers in real estate transactions and urban renewal projects, and also handles litigation, enforcement proceedings, wills and inheritance, and corporate matters.",
+    "proBonoTitle": "Pro bono",
+    "proBonoText": "Helping others and mutual responsibility are core values of our office. Alongside our regular work, we provide free legal aid to organizations and to individuals of limited means. For several years we have supported the Shil organization in various cities, and we take part in \"Schar Mitzva\", an Israel Bar Association program that helps citizens exercise their rights with employers and government bodies.",
+    "proBonoItems": [
+      "Initial legal advice for disadvantaged populations",
+      "Lectures and training for corporations and public-service organizations",
+      "Supporting the Shil organization and volunteering with \"Schar Mitzva\""
+    ],
+    "ctaTitle": "Want to talk? We're here",
+    "ctaText": "Leave your details or send us a WhatsApp message and we'll get back to you soon."
+  },
+  "ru": {
+    "heroTitle": "Юридическое сопровождение сделок с недвижимостью — от переговоров до получения ключей",
+    "heroText": "Адвокатская контора и медиация, специализирующаяся на праве недвижимости и городском обновлении, с полным видением сделки, объекта и людей, стоящих за ними.",
+    "whyTitle": "Почему мы",
+    "why": [
+      {
+        "title": "Специализация в недвижимости",
+        "text": "Право недвижимости и городское обновление — основа нашей работы: вторичное жильё, покупка у застройщика, программа «Мехир ле-миштакен» (льготное жильё), ТАМА 38 и «пинуй-бинуй»."
+      },
+      {
+        "title": "Сопровождение от начала до конца",
+        "text": "От предварительных проверок и переговоров, через составление договора и отчётность перед органами власти — до передачи владения и регистрации прав на ваше имя."
+      },
+      {
+        "title": "Команда смежных специалистов",
+        "text": "Мы сотрудничаем с инженерами и архитекторами при проверке строительных дефектов, а также при регистрации и изменении кондоминиумов."
+      },
+      {
+        "title": "Медиация наряду с судебными делами",
+        "text": "Когда это возможно, мы достигаем соглашений путём медиации и переговоров. Когда необходимо — представляем клиентов во всех судебных инстанциях."
+      }
+    ],
+    "aboutTitle": "О конторе",
+    "aboutText": "«Алон Шалев и партнёры» — адвокатская контора и медиация в Кирьят-Моцкине. Контора представляет покупателей, продавцов, владельцев квартир и застройщиков в сделках с недвижимостью и проектах городского обновления, а также ведёт судебные дела, исполнительные производства, дела о завещаниях и наследстве и сопровождает компании.",
+    "proBonoTitle": "Pro bono",
+    "proBonoText": "Помощь ближнему и взаимная ответственность — высшие ценности нашей конторы. Наряду с текущей работой мы оказываем бесплатную юридическую помощь организациям и малоимущим гражданам. Уже несколько лет мы сопровождаем организацию «Шиль» в разных городах и участвуем в программе «Схар мицва» Коллегии адвокатов Израиля, помогающей гражданам отстаивать свои права перед работодателями и государственными органами.",
+    "proBonoItems": [
+      "Первичная юридическая консультация для социально незащищённых групп",
+      "Лекции и тренинги для компаний и организаций, обслуживающих граждан",
+      "Сопровождение организации «Шиль» и участие в программе «Схар мицва»"
+    ],
+    "ctaTitle": "Хотите поговорить? Мы здесь",
+    "ctaText": "Оставьте свои данные или напишите в WhatsApp, и мы свяжемся с вами в ближайшее время."
+  }
 }

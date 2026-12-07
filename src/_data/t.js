@@ -1,0 +1,96 @@
+// Fixed interface text in every language. Content (practice areas, team, blog, pages,
+// contact details, home texts) is edited in the admin; this file is only the labels around it.
+export default {
+  he: {
+    langName: "עברית", locale: "he_IL", htmlLang: "he", dir: "rtl",
+    seoSuffix: "דיני מקרקעין והתחדשות עירונית",
+    skip: "דילוג לתוכן הראשי", menu: "תפריט", mainNav: "ניווט ראשי", toHome: "לדף הבית", langNav: "בחירת שפה",
+    nav: { home: "בית", practice: "תחומי התמחות", team: "הצוות", blog: "בלוג", contact: "צור קשר" },
+    crumbs: "פירורי לחם",
+    more: "לפרטים נוספים", moreAbout: "לפרטים נוספים על",
+    whatsapp: "וואטסאפ", sendWhatsapp: "שליחת הודעה בוואטסאפ",
+    office: "משרד", mobile: "נייד",
+    footer: { contact: "יצירת קשר", practice: "תחומי התמחות", nav: "ניווט", privacy: "מדיניות פרטיות", accessibility: "הצהרת נגישות", rights: "כל הזכויות שמורות.", disclaimer: "המידע באתר אינו מהווה ייעוץ משפטי ואינו תחליף להתייעצות עם עורך דין.", facebook: "פייסבוק", linkedin: "לינקדאין" },
+    form: { notFill: "לא למילוי", name: "שם מלא", phone: "טלפון", email: "דוא\"ל", topic: "נושא הפנייה", chooseArea: "בחירת תחום", other: "אחר", message: "הודעה", consentPre: "קראתי ואני מאשר/ת את", consentLink: "מדיניות הפרטיות", consentPost: "ומסכים/ה לשימוש בפרטים לצורך מענה לפנייה.", consentValue: "מאשר/ת", send: "שליחה" },
+    home: {
+      sliderLabel: "תחומי העיסוק של המשרד", slide: "שקופית", of: "מתוך", chooseSlide: "בחירת שקופית",
+      prev: "השקופית הקודמת", next: "השקופית הבאה", pause: "עצירת החלפה אוטומטית", play: "הפעלת החלפה אוטומטית",
+      meeting: "לתיאום פגישה", featuredTag: "התחום המרכזי של המשרד",
+      practiceEyebrow: "Practice Areas", practiceTitle: "תחומי התמחות",
+      partners: "השותפות המייסדות", staff: "צוות המשרד", teamPhoto: "צוות המשרד",
+      fromBlog: "מהבלוג", allPosts: "לכל המאמרים"
+    },
+    practice: { pageTitle: "תחומי התמחות", pageSummary: "תחומי ההתמחות של אלון שלו ושות' – דיני מקרקעין, התחדשות עירונית, ליטיגציה, הוצאה לפועל, צוואות וירושות וחברות.", lead: "דיני מקרקעין והתחדשות עירונית הם לב העשייה של המשרד – ולצדם מגוון תחומים משלימים.", leaveDetails: "להשארת פרטים", services: "במה אנחנו מטפלים", faq: "שאלות נפוצות", boxTitle: "רוצים לבדוק את המקרה שלכם?", boxText: "השאירו פרטים ונחזור אליכם בהקדם, או דברו איתנו ישירות:", postsAbout: "מאמרים בנושא", moreAreas: "תחומי התמחות נוספים", quick: "יצירת קשר מהירה", call: "חיוג", waText: "שלום, אשמח לקבל פרטים בנושא" },
+    team: { title: "הצוות", summary: "הכירו את השותפות המייסדות ואת צוות משרד אלון שלו ושות'.", eyebrow: "Our Team" },
+    blog: { title: "בלוג", summary: "מאמרים ועדכונים מאת אלון שלו ושות' – דיני מקרקעין, התחדשות עירונית, ליטיגציה, צוואות וירושות ועוד.", lead: "מאמרים, עדכוני חקיקה ופסיקה וטיפים מעשיים – בעיקר בעולם הנדל\"ן.", filter: "סינון לפי תחום", all: "הכול", soon: "מאמרים יתפרסמו כאן בקרוב.", share: "שיתוף המאמר", shareLabel: "שיתוף:", shareWa: "שיתוף בוואטסאפ", shareFb: "שיתוף בפייסבוק", shareLi: "שיתוף בלינקדאין", shareX: "שיתוף ב-X", shareMail: "שליחה במייל", copy: "העתקת קישור", shareNative: "שיתוף", ctaTitle: "יש לכם שאלה בנושא?", ctaText: "המידע במאמר הוא כללי ואינו מהווה ייעוץ משפטי. לבדיקת המקרה שלכם – דברו איתנו.", more: "מאמרים נוספים" },
+    contact: { title: "צור קשר", summary: "צרו קשר עם אלון שלו ושות' – רח' שושנה דמארי 4, קריית מוצקין. טלפון, וואטסאפ ודוא\"ל.", lead: "מלאו פרטים בטופס ונחזור אליכם בהקדם – או התקשרו ושלחו הודעה ישירות.", leave: "השאירו פרטים", details: "פרטי התקשרות", waze: "ניווט ב-Waze", map: "מפת הגעה למשרד" },
+    page: { updated: "עודכן:" },
+    thanks: { title: "תודה", h1: "תודה! פנייתך התקבלה", text: "נחזור אליך בהקדם. לשאלה דחופה אפשר להתקשר ל-", back: "חזרה לדף הבית" },
+    notFound: { title: "הדף לא נמצא", text: "ייתכן שהדף הועבר. אפשר לחזור לדף הבית או לעבור לתחומי ההתמחות." },
+    chat: { open: "שאלו את העוזר הדיגיטלי", openSr: "– פתיחת צ'אט", title: "העוזר הדיגיטלי", close: "סגירת הצ'אט", log: "שיחה", chips: [["באילו תחומים המשרד עוסק?", "תחומי התמחות"], ["מה כולל ליווי ברכישת דירה?", "ליווי ברכישת דירה"], ["איך מגיעים למשרד?", "איך מגיעים?"]], leave: "השארת פרטים", ask: "כתיבת שאלה", placeholder: "כתבו שאלה…", send: "שליחה", note: "עוזר ממוחשב · המידע כללי ואינו ייעוץ משפטי", privacy: "פרטיות" },
+    a11y: { menu: "תפריט נגישות", close: "סגירת תפריט הנגישות", size: "גודל טקסט", smaller: "הקטנת טקסט", bigger: "הגדלת טקסט", contrast: "ניגודיות גבוהה", invert: "ניגודיות הפוכה", gray: "גווני אפור", links: "הדגשת קישורים", headings: "הדגשת כותרות", font: "גופן קריא", spacing: "ריווח טקסט", nomotion: "עצירת אנימציות", cursor: "סמן גדול", focus: "הדגשת פוקוס", reset: "איפוס הגדרות", statement: "הצהרת נגישות" },
+    js: { copied: "הקישור הועתק", readMore: "קרא/י עוד", readLess: "הצג פחות", updated: "האתר עודכן.", refresh: "רענון", pause: "עצירת החלפה אוטומטית", play: "הפעלת החלפה אוטומטית", chatPage: "לעמוד באתר ›", typing: "העוזר כותב", chatError: "מצטערים, משהו השתבש. אפשר להשאיר פרטים בטופס ונחזור אליך.", offline: "אין חיבור כרגע. אפשר להשאיר פרטים בטופס, להתקשר או לשלוח וואטסאפ.", leadTitle: "השאירו פרטים ועורך דין מהמשרד יחזור אליכם", name: "שם מלא *", phone: "טלפון *", email: "דוא\"ל", help: "במה נוכל לעזור?", consent: "אני מאשר/ת את <a href=\"/privacy/\" target=\"_blank\">מדיניות הפרטיות</a> ושמירת תוכן השיחה לצורך מענה", leadSend: "שליחת פנייה", call: "חיוג", needNamePhone: "נא למלא שם וטלפון.", needConsent: "נא לאשר את מדיניות הפרטיות.", sending: "שולח…", visitor: "גולש", bot: "בוט", thanks: "תודה! הפנייה התקבלה ונחזור אליך בהקדם.", failed: "השליחה נכשלה. נסו שוב או התקשרו אלינו." }
+  },
+
+  en: {
+    langName: "English", locale: "en_US", htmlLang: "en", dir: "ltr",
+    seoSuffix: "Real Estate Law and Urban Renewal in Israel",
+    skip: "Skip to main content", menu: "Menu", mainNav: "Main navigation", toHome: "to the home page", langNav: "Choose language",
+    nav: { home: "Home", practice: "Practice Areas", team: "Our Team", blog: "Blog", contact: "Contact" },
+    crumbs: "Breadcrumbs",
+    more: "Learn more", moreAbout: "Learn more about",
+    whatsapp: "WhatsApp", sendWhatsapp: "Send a WhatsApp message",
+    office: "Office", mobile: "Mobile",
+    footer: { contact: "Contact us", practice: "Practice areas", nav: "Navigation", privacy: "Privacy Policy", accessibility: "Accessibility Statement", rights: "All rights reserved.", disclaimer: "The information on this website is not legal advice and does not replace consulting a lawyer.", facebook: "Facebook", linkedin: "LinkedIn" },
+    form: { notFill: "Do not fill in", name: "Full name", phone: "Phone", email: "Email", topic: "Subject", chooseArea: "Choose a practice area", other: "Other", message: "Message", consentPre: "I have read and accept the", consentLink: "Privacy Policy", consentPost: "and agree to the use of my details to respond to my inquiry.", consentValue: "Accepted", send: "Send" },
+    home: {
+      sliderLabel: "The office's practice areas", slide: "slide", of: "of", chooseSlide: "Choose a slide",
+      prev: "Previous slide", next: "Next slide", pause: "Stop automatic rotation", play: "Start automatic rotation",
+      meeting: "Book a meeting", featuredTag: "Our main practice area",
+      practiceEyebrow: "Practice Areas", practiceTitle: "What we do",
+      partners: "Founding partners", staff: "Our team", teamPhoto: "The office team",
+      fromBlog: "From the blog", allPosts: "All articles"
+    },
+    practice: { pageTitle: "Practice Areas", pageSummary: "Alon Shalev & Co.'s practice areas: real estate law, urban renewal, litigation, enforcement proceedings, wills and inheritance, and companies.", lead: "Real estate law and urban renewal are at the heart of our work, alongside a range of complementary areas.", leaveDetails: "Leave your details", services: "What we handle", faq: "Frequently asked questions", boxTitle: "Want us to look at your case?", boxText: "Leave your details and we'll get back to you soon, or talk to us directly:", postsAbout: "Articles about", moreAreas: "More practice areas", quick: "Quick contact", call: "Call", waText: "Hello, I would like information about" },
+    team: { title: "Our Team", summary: "Meet the founding partners and the team of Alon Shalev & Co.", eyebrow: "Our Team" },
+    blog: { title: "Blog", summary: "Articles and updates from Alon Shalev & Co. on real estate law, urban renewal, litigation, wills and inheritance, and more.", lead: "Articles, updates on legislation and case law, and practical tips, mainly on real estate in Israel.", filter: "Filter by practice area", all: "All", soon: "Articles will be published here soon.", share: "Share this article", shareLabel: "Share:", shareWa: "Share on WhatsApp", shareFb: "Share on Facebook", shareLi: "Share on LinkedIn", shareX: "Share on X", shareMail: "Send by email", copy: "Copy link", shareNative: "Share", ctaTitle: "Have a question about this?", ctaText: "This article is general information and is not legal advice. To review your case, talk to us.", more: "More articles" },
+    contact: { title: "Contact", summary: "Contact Alon Shalev & Co., 4 Shoshana Damari St., Kiryat Motzkin, Israel. Phone, WhatsApp and email.", lead: "Fill in the form and we'll get back to you soon, or call or message us directly.", leave: "Leave your details", details: "Contact details", waze: "Navigate with Waze", map: "Map to the office" },
+    page: { updated: "Updated:" },
+    thanks: { title: "Thank you", h1: "Thank you! We received your inquiry", text: "We'll get back to you soon. For urgent matters, call ", back: "Back to the home page" },
+    notFound: { title: "Page not found", text: "The page may have moved. You can go back to the home page or to our practice areas." },
+    chat: { open: "Ask our digital assistant", openSr: "– open chat", title: "Digital assistant", close: "Close chat", log: "Conversation", chips: [["What areas does the office handle?", "Practice areas"], ["What does guidance on buying an apartment include?", "Buying an apartment"], ["How do I get to the office?", "Directions"]], leave: "Leave details", ask: "Type a question", placeholder: "Type a question…", send: "Send", note: "Automated assistant · General information, not legal advice", privacy: "Privacy" },
+    a11y: { menu: "Accessibility menu", close: "Close the accessibility menu", size: "Text size", smaller: "Smaller text", bigger: "Larger text", contrast: "High contrast", invert: "Inverted contrast", gray: "Grayscale", links: "Highlight links", headings: "Highlight headings", font: "Readable font", spacing: "Text spacing", nomotion: "Stop animations", cursor: "Large cursor", focus: "Highlight focus", reset: "Reset settings", statement: "Accessibility statement" },
+    js: { copied: "Link copied", readMore: "Read more", readLess: "Show less", updated: "The site was updated.", refresh: "Refresh", pause: "Stop automatic rotation", play: "Start automatic rotation", chatPage: "Open page ›", typing: "The assistant is typing", chatError: "Sorry, something went wrong. You can leave your details in the form and we'll get back to you.", offline: "No connection right now. You can leave your details in the form, call or send a WhatsApp message.", leadTitle: "Leave your details and a lawyer from the office will get back to you", name: "Full name *", phone: "Phone *", email: "Email", help: "How can we help?", consent: "I accept the <a href=\"/en/privacy/\" target=\"_blank\">Privacy Policy</a> and the saving of this conversation so you can respond", leadSend: "Send inquiry", call: "Call", needNamePhone: "Please fill in your name and phone.", needConsent: "Please accept the Privacy Policy.", sending: "Sending…", visitor: "Visitor", bot: "Bot", thanks: "Thank you! We received your inquiry and will get back to you soon.", failed: "Sending failed. Please try again or call us." }
+  },
+
+  ru: {
+    langName: "Русский", locale: "ru_RU", htmlLang: "ru", dir: "ltr",
+    seoSuffix: "Право недвижимости и городское обновление в Израиле",
+    skip: "Перейти к основному содержанию", menu: "Меню", mainNav: "Основная навигация", toHome: "на главную страницу", langNav: "Выбор языка",
+    nav: { home: "Главная", practice: "Направления", team: "Команда", blog: "Блог", contact: "Контакты" },
+    crumbs: "Навигационная цепочка",
+    more: "Подробнее", moreAbout: "Подробнее о направлении",
+    whatsapp: "WhatsApp", sendWhatsapp: "Написать в WhatsApp",
+    office: "Офис", mobile: "Мобильный",
+    footer: { contact: "Контакты", practice: "Направления практики", nav: "Навигация", privacy: "Политика конфиденциальности", accessibility: "Заявление о доступности", rights: "Все права защищены.", disclaimer: "Информация на сайте не является юридической консультацией и не заменяет консультацию адвоката.", facebook: "Facebook", linkedin: "LinkedIn" },
+    form: { notFill: "Не заполнять", name: "Полное имя", phone: "Телефон", email: "Эл. почта", topic: "Тема обращения", chooseArea: "Выберите направление", other: "Другое", message: "Сообщение", consentPre: "Я прочитал(а) и принимаю", consentLink: "Политику конфиденциальности", consentPost: "и согласен(на) на использование моих данных для ответа на обращение.", consentValue: "Принимаю", send: "Отправить" },
+    home: {
+      sliderLabel: "Направления практики конторы", slide: "слайд", of: "из", chooseSlide: "Выбор слайда",
+      prev: "Предыдущий слайд", next: "Следующий слайд", pause: "Остановить автоматическую смену", play: "Включить автоматическую смену",
+      meeting: "Записаться на встречу", featuredTag: "Основное направление конторы",
+      practiceEyebrow: "Practice Areas", practiceTitle: "Направления практики",
+      partners: "Партнёры-основатели", staff: "Команда конторы", teamPhoto: "Команда конторы",
+      fromBlog: "Из блога", allPosts: "Все статьи"
+    },
+    practice: { pageTitle: "Направления практики", pageSummary: "Направления практики «Алон Шалев и партнёры»: право недвижимости, городское обновление, судебные дела, исполнительное производство, завещания и наследство, компании.", lead: "Право недвижимости и городское обновление — основа нашей работы, а рядом с ними ряд смежных направлений.", leaveDetails: "Оставить данные", services: "Чем мы занимаемся", faq: "Частые вопросы", boxTitle: "Хотите, чтобы мы рассмотрели ваш случай?", boxText: "Оставьте данные, и мы скоро свяжемся с вами, или поговорите с нами напрямую:", postsAbout: "Статьи по теме", moreAreas: "Другие направления", quick: "Быстрая связь", call: "Позвонить", waText: "Здравствуйте, хотел(а) бы получить информацию по теме" },
+    team: { title: "Команда", summary: "Познакомьтесь с партнёрами-основателями и командой «Алон Шалев и партнёры».", eyebrow: "Our Team" },
+    blog: { title: "Блог", summary: "Статьи и новости от «Алон Шалев и партнёры»: право недвижимости, городское обновление, судебные дела, завещания и наследство и другое.", lead: "Статьи, новости законодательства и судебной практики и практические советы — в основном о недвижимости в Израиле.", filter: "Фильтр по направлению", all: "Все", soon: "Статьи скоро появятся здесь.", share: "Поделиться статьёй", shareLabel: "Поделиться:", shareWa: "Поделиться в WhatsApp", shareFb: "Поделиться в Facebook", shareLi: "Поделиться в LinkedIn", shareX: "Поделиться в X", shareMail: "Отправить по почте", copy: "Скопировать ссылку", shareNative: "Поделиться", ctaTitle: "Есть вопрос по теме?", ctaText: "Статья носит общий характер и не является юридической консультацией. Чтобы разобрать ваш случай, свяжитесь с нами.", more: "Другие статьи" },
+    contact: { title: "Контакты", summary: "Свяжитесь с «Алон Шалев и партнёры»: ул. Шошана Дамари 4, Кирьят-Моцкин. Телефон, WhatsApp и эл. почта.", lead: "Заполните форму, и мы скоро свяжемся с вами, или позвоните и напишите нам напрямую.", leave: "Оставьте данные", details: "Контактные данные", waze: "Маршрут в Waze", map: "Карта проезда к офису" },
+    page: { updated: "Обновлено:" },
+    thanks: { title: "Спасибо", h1: "Спасибо! Ваше обращение получено", text: "Мы скоро свяжемся с вами. По срочным вопросам звоните: ", back: "На главную" },
+    notFound: { title: "Страница не найдена", text: "Возможно, страница была перемещена. Вернитесь на главную или перейдите к направлениям практики." },
+    chat: { open: "Спросите цифрового помощника", openSr: "– открыть чат", title: "Цифровой помощник", close: "Закрыть чат", log: "Переписка", chips: [["Какими направлениями занимается контора?", "Направления"], ["Что включает сопровождение покупки квартиры?", "Покупка квартиры"], ["Как добраться до офиса?", "Как добраться?"]], leave: "Оставить данные", ask: "Напишите вопрос", placeholder: "Напишите вопрос…", send: "Отправить", note: "Автоматический помощник · Общая информация, не юридическая консультация", privacy: "Конфиденциальность" },
+    a11y: { menu: "Меню доступности", close: "Закрыть меню доступности", size: "Размер текста", smaller: "Уменьшить текст", bigger: "Увеличить текст", contrast: "Высокий контраст", invert: "Инверсия цветов", gray: "Оттенки серого", links: "Выделить ссылки", headings: "Выделить заголовки", font: "Читаемый шрифт", spacing: "Интервалы текста", nomotion: "Остановить анимацию", cursor: "Большой курсор", focus: "Выделить фокус", reset: "Сбросить настройки", statement: "Заявление о доступности" },
+    js: { copied: "Ссылка скопирована", readMore: "Читать дальше", readLess: "Свернуть", updated: "Сайт обновлён.", refresh: "Обновить", pause: "Остановить автоматическую смену", play: "Включить автоматическую смену", chatPage: "Открыть страницу ›", typing: "Помощник печатает", chatError: "Извините, что-то пошло не так. Оставьте данные в форме, и мы свяжемся с вами.", offline: "Сейчас нет соединения. Оставьте данные в форме, позвоните или напишите в WhatsApp.", leadTitle: "Оставьте данные, и адвокат конторы свяжется с вами", name: "Полное имя *", phone: "Телефон *", email: "Эл. почта", help: "Чем мы можем помочь?", consent: "Я принимаю <a href=\"/ru/privacy/\" target=\"_blank\">Политику конфиденциальности</a> и сохранение переписки для ответа", leadSend: "Отправить обращение", call: "Позвонить", needNamePhone: "Пожалуйста, укажите имя и телефон.", needConsent: "Пожалуйста, примите Политику конфиденциальности.", sending: "Отправка…", visitor: "Посетитель", bot: "Бот", thanks: "Спасибо! Обращение получено, мы скоро свяжемся с вами.", failed: "Не удалось отправить. Попробуйте ещё раз или позвоните нам." }
+  }
+};

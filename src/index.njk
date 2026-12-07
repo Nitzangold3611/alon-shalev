@@ -1,44 +1,49 @@
 ---
 layout: layouts/base.njk
 bodyClass: page-home
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/"
 ---
 {% from "partials/icons.njk" import icon %}
-{%- set slides = collections.practice | withData("inSlider") -%}
-{%- set featured = (collections.practice | withData("featured") | first) or (collections.practice | first) -%}
+{%- set practiceL = collections["practice_" + lang] -%}
+{%- set teamL = collections["team_" + lang] -%}
+{%- set postsL = collections["posts_" + lang] -%}
+{%- set slides = practiceL | withData("inSlider") -%}
+{%- set featured = (practiceL | withData("featured") | first) or (practiceL | first) -%}
 
 {# ── Hero slider ─────────────────────────────── #}
-<section class="hero" aria-roledescription="carousel" aria-label="תחומי העיסוק של המשרד" data-slider data-interval="{{ home.slideSeconds or 6 }}">
+<section class="hero" aria-roledescription="carousel" aria-label="{{ T.home.sliderLabel }}" data-slider data-interval="{{ h.slideSeconds or 6 }}">
   <div class="hero-slides">
     {% for p in slides %}
-    <a class="hero-slide{% if loop.first %} is-active{% endif %}" href="{{ p.url }}" role="group" aria-roledescription="שקופית" aria-label="{{ loop.index }} מתוך {{ slides.length }}: {{ p.data.navTitle }}" {% if not loop.first %}aria-hidden="true" tabindex="-1"{% endif %}>
+    <a class="hero-slide{% if loop.first %} is-active{% endif %}" href="{{ p.url }}" role="group" aria-roledescription="{{ T.home.slide }}" aria-label="{{ loop.index }} {{ T.home.of }} {{ slides.length }}: {{ p.data.navTitle }}" {% if not loop.first %}aria-hidden="true" tabindex="-1"{% endif %}>
       <img src="{{ p.data.image }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
       <span class="hero-slide-caption">
         <span class="eyebrow">{{ loop.index | pad2 }} — {{ p.data.labelEn }}</span>
         <span class="hero-slide-title">{{ p.data.navTitle }}</span>
         <span class="hero-slide-text">{{ p.data.slideText or p.data.summary }}</span>
-        <span class="link-arrow">לפרטים נוספים {{ icon("arrow", 18) }}</span>
+        <span class="link-arrow">{{ T.more }} {{ icon("arrow", 18) }}</span>
       </span>
     </a>
     {% endfor %}
   </div>
   <div class="hero-intro container">
-    <p class="eyebrow">{{ home.heroKicker }}</p>
-    <h1>{{ home.heroTitle }}</h1>
-    <p class="hero-lead">{{ home.heroText }}</p>
+    <p class="eyebrow">{{ h.heroKicker }}</p>
+    <h1>{{ h.heroTitle }}</h1>
+    <p class="hero-lead">{{ h.heroText }}</p>
     <div class="btn-row">
-      <a class="btn btn-light" href="/contact/">לתיאום פגישה</a>
-      <a class="btn btn-ghost-light" href="{{ site.whatsapp | waHref(site.whatsappText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} וואטסאפ</a>
+      <a class="btn btn-light" href="{{ pre }}/contact/">{{ T.home.meeting }}</a>
+      <a class="btn btn-ghost-light" href="{{ s.whatsapp | waHref(s.whatsappText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} {{ T.whatsapp }}</a>
     </div>
   </div>
   {% if slides.length > 1 %}
   <div class="hero-controls container">
-    <div class="hero-dots" role="tablist" aria-label="בחירת שקופית">
+    <div class="hero-dots" role="tablist" aria-label="{{ T.home.chooseSlide }}">
       {% for p in slides %}<button type="button" role="tab" aria-label="{{ p.data.navTitle }}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-slide-to="{{ loop.index0 }}"><span>{{ p.data.navTitle }}</span></button>{% endfor %}
     </div>
     <div class="hero-buttons">
-      <button type="button" class="icon-btn" data-slide-prev aria-label="השקופית הקודמת"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="icon-btn" data-slide-pause aria-label="עצירת החלפה אוטומטית" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
-      <button type="button" class="icon-btn" data-slide-next aria-label="השקופית הבאה"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button type="button" class="icon-btn" data-slide-prev aria-label="{{ T.home.prev }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="icon-btn" data-slide-pause aria-label="{{ T.home.pause }}" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+      <button type="button" class="icon-btn" data-slide-next aria-label="{{ T.home.next }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
   </div>
   {% endif %}
@@ -53,13 +58,13 @@ bodyClass: page-home
     </div>
     <div class="featured-body">
       <p class="eyebrow">{{ featured.data.labelEn }}</p>
-      <span class="eyebrow-he">התחום המרכזי של המשרד</span>
+      <span class="eyebrow-he">{{ T.home.featuredTag }}</span>
       <h2 class="section-title">{{ featured.data.title }}</h2>
       <p class="lead">{{ featured.data.intro }}</p>
       <ol class="featured-list">
         {% for s in featured.data.services | limit(6) %}<li><span class="num">{{ loop.index | pad2 }}</span>{{ s.title }}</li>{% endfor %}
       </ol>
-      <a class="btn btn-solid" href="{{ featured.url }}">לפרטים נוספים</a>
+      <a class="btn btn-solid" href="{{ featured.url }}">{{ T.more }}</a>
     </div>
   </div>
 </section>
@@ -68,17 +73,17 @@ bodyClass: page-home
 <section class="section section-alt" id="practice">
   <div class="container">
     <header class="section-head">
-      <p class="eyebrow">Practice Areas</p>
-      <h2 class="section-title">תחומי התמחות</h2>
+      <p class="eyebrow">{{ T.home.practiceEyebrow }}</p>
+      <h2 class="section-title">{{ T.home.practiceTitle }}</h2>
     </header>
     <div class="practice-grid">
-      {% for p in collections.practice %}
+      {% for p in practiceL %}
       <article class="practice-card{% if p.data.featured %} is-featured{% endif %}">
         <span class="practice-num" aria-hidden="true">{{ loop.index | pad2 }}</span>
         <p class="eyebrow">{{ p.data.labelEn }}</p>
         <h3>{{ p.data.navTitle }}</h3>
         <p>{{ p.data.summary }}</p>
-        <a class="link-arrow" href="{{ p.url }}" aria-label="לפרטים נוספים על {{ p.data.navTitle }}">לפרטים נוספים {{ icon("arrow", 18) }}</a>
+        <a class="link-arrow" href="{{ p.url }}" aria-label="{{ T.moreAbout }} {{ p.data.navTitle }}">{{ T.more }} {{ icon("arrow", 18) }}</a>
       </article>
       {% endfor %}
     </div>
@@ -90,10 +95,10 @@ bodyClass: page-home
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">Why Us</p>
-      <h2 class="section-title">{{ home.whyTitle }}</h2>
+      <h2 class="section-title">{{ h.whyTitle }}</h2>
     </header>
     <div class="why-grid">
-      {% for w in home.why %}
+      {% for w in h.why %}
       <article class="why-card">
         <span class="why-num" aria-hidden="true">{{ loop.index | pad2 }}</span>
         <h3>{{ w.title }}</h3>
@@ -105,29 +110,29 @@ bodyClass: page-home
 </section>
 
 {# ── About + partners + team ────────────────── #}
-{%- set partners = collections.team | withData("partner") -%}
-{%- set staff = collections.team | withoutData("partner") -%}
+{%- set partners = teamL | withData("partner") -%}
+{%- set staff = teamL | withoutData("partner") -%}
 <section class="section section-alt about">
   <div class="container">
     <div class="about-grid">
       <div>
         <p class="eyebrow">About</p>
-        <h2 class="section-title">{{ home.aboutTitle }}</h2>
-        <p class="lead">{{ home.aboutText }}</p>
-        <p class="motto">“{{ home.motto }}”</p>
+        <h2 class="section-title">{{ h.aboutTitle }}</h2>
+        <p class="lead">{{ h.aboutText }}</p>
+        <p class="motto">“{{ h.motto }}”</p>
       </div>
-      {% if home.aboutImage %}<img class="about-img" src="{{ home.aboutImage }}" alt="צוות המשרד" loading="lazy">{% endif %}
+      {% if h.aboutImage %}<img class="about-img" src="{{ h.aboutImage }}" alt="{{ T.home.teamPhoto }}" loading="lazy">{% endif %}
     </div>
 
     {% if partners.length %}
-    <h3 class="sub-title">השותפות המייסדות</h3>
+    <h3 class="sub-title">{{ T.home.partners }}</h3>
     <div class="partners-grid">
       {% for m in partners %}{% include "partials/person.njk" %}{% endfor %}
     </div>
     {% endif %}
 
     {% if staff.length %}
-    <h3 class="sub-title">צוות המשרד</h3>
+    <h3 class="sub-title">{{ T.home.staff }}</h3>
     <div class="team-grid">
       {% for m in staff %}{% include "partials/person.njk" %}{% endfor %}
     </div>
@@ -140,28 +145,28 @@ bodyClass: page-home
   <div class="container probono-grid">
     <div>
       <p class="eyebrow">Pro Bono</p>
-      <h2 class="section-title">{{ home.proBonoTitle }}</h2>
+      <h2 class="section-title">{{ h.proBonoTitle }}</h2>
     </div>
     <div>
-      <p>{{ home.proBonoText }}</p>
-      <ul class="check-list">{% for i in home.proBonoItems %}<li>{{ i }}</li>{% endfor %}</ul>
+      <p>{{ h.proBonoText }}</p>
+      <ul class="check-list">{% for i in h.proBonoItems %}<li>{{ i }}</li>{% endfor %}</ul>
     </div>
   </div>
 </section>
 
 {# ── Blog ───────────────────────────────────── #}
-{% if collections.posts.length %}
+{% if postsL.length %}
 <section class="section section-alt">
   <div class="container">
     <header class="section-head section-head-row">
       <div>
         <p class="eyebrow">Insights</p>
-        <h2 class="section-title">מהבלוג</h2>
+        <h2 class="section-title">{{ T.home.fromBlog }}</h2>
       </div>
-      <a class="link-arrow" href="/blog/">לכל המאמרים {{ icon("arrow", 18) }}</a>
+      <a class="link-arrow" href="{{ pre }}/blog/">{{ T.home.allPosts }} {{ icon("arrow", 18) }}</a>
     </header>
     <div class="post-grid">
-      {% for post in collections.posts | limit(3) %}{% include "partials/post-card.njk" %}{% endfor %}
+      {% for post in postsL | limit(3) %}{% include "partials/post-card.njk" %}{% endfor %}
     </div>
   </div>
 </section>
@@ -172,11 +177,11 @@ bodyClass: page-home
   <div class="container cta-grid">
     <div>
       <p class="eyebrow">Contact</p>
-      <h2 class="section-title">{{ home.ctaTitle }}</h2>
-      <p class="lead">{{ home.ctaText }}</p>
+      <h2 class="section-title">{{ h.ctaTitle }}</h2>
+      <p class="lead">{{ h.ctaText }}</p>
       <div class="btn-row">
-        <a class="btn btn-light" href="{{ site.phone | telHref }}">{{ icon("phone", 18) }} <span dir="ltr">{{ site.phone }}</span></a>
-        <a class="btn btn-ghost-light" href="{{ site.whatsapp | waHref(site.whatsappText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} וואטסאפ</a>
+        <a class="btn btn-light" href="{{ s.phone | telHref }}">{{ icon("phone", 18) }} <span dir="ltr">{{ s.phone }}</span></a>
+        <a class="btn btn-ghost-light" href="{{ s.whatsapp | waHref(s.whatsappText) }}" target="_blank" rel="noopener">{{ icon("whatsapp", 18) }} {{ T.whatsapp }}</a>
       </div>
     </div>
     {% set formId = "home" %}{% set compact = true %}{% set formArea = "" %}

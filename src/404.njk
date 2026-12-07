@@ -1,14 +1,16 @@
 ---
 layout: layouts/base.njk
-title: הדף לא נמצא
-permalink: /404.html
+pagination: { data: langs, size: 1, alias: lang }
+permalink: "{{ '' if lang == 'he' else '/' + lang }}/404.html"
 eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ T.notFound.title }}"
 ---
 <section class="section">
   <div class="container narrow center">
     <img src="/assets/brand/logo-mono.svg" alt="" width="70" class="center-mark">
-    <h1>הדף לא נמצא</h1>
-    <p class="lead">ייתכן שהדף הועבר. אפשר לחזור לדף הבית או לעבור לתחומי ההתמחות.</p>
-    <div class="btn-row center"><a class="btn btn-solid" href="/">לדף הבית</a><a class="btn btn-outline" href="/practice/">תחומי התמחות</a></div>
+    <h1>{{ T.notFound.title }}</h1>
+    <p class="lead">{{ T.notFound.text }}</p>
+    <div class="btn-row center"><a class="btn btn-solid" href="{{ pre }}/">{{ T.thanks.back }}</a><a class="btn btn-outline" href="{{ pre }}/practice/">{{ T.nav.practice }}</a></div>
   </div>
 </section>
