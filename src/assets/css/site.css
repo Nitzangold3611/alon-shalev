@@ -203,7 +203,9 @@ p { margin: 0 0 1em; }
 .person-name { font-size: 1.55rem; font-weight: 500; margin-bottom: 12px; }
 .person-bio { color: var(--ink-2); font-size: .96rem; flex: 1; }
 .person-bio p:last-child { margin: 0; }
-.person-bio.is-clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+/* Clamp by height (line-clamp breaks with several paragraphs: lines overlap) */
+.person-bio.is-clamped { max-height: calc(1.75em * 5); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+.person-bio p { margin: 0 0 .6em; }
 .bio-toggle { background: none; border: 0; padding: 0; margin-top: 8px; font: 500 .9rem var(--font); text-decoration: underline; cursor: pointer; align-self: flex-start; }
 .person-mail { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); text-decoration: none; font-size: .92rem; direction: ltr; justify-content: flex-end; }
 .person-mail:hover span { text-decoration: underline; }
