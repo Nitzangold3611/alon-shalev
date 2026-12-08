@@ -186,3 +186,30 @@ const TT = window.T || {};
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", () => { if (opener) opener.focus(); });
 })();
+
+
+/* Contact forms: send the inquiry to /api/lead (saved for the admin + emailed to the office).
+   If that fails, the form is submitted normally to Netlify Forms, so the inquiry is not lost. */
+(() => {
+  document.querySelectorAll("form.contact-form").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      if (form.dataset.fallback) return; // second try: let the browser post it to Netlify Forms
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const btn = form.querySelector("[type=submit]");
+      if (btn) btn.disabled = true;
+      const data = Object.fromEntries(new FormData(form));
+      data.consent = !!form.querySelector("[name=consent]")?.checked;
+      data.form = "contact";
+      try {
+        const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(String(res.status));
+        location.href = form.getAttribute("action") || "/thanks/";
+      } catch {
+        form.dataset.fallback = "1";
+        if (btn) btn.disabled = false;
+        form.submit();
+      }
+    });
+  });
+})();

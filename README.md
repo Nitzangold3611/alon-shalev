@@ -31,7 +31,7 @@ npx decap-server        # בחלון נוסף – לעבודה עם /admin מק�
 - פריט חדש שעוד לא תורגם לא מופיע בגרסה האנגלית או הרוסית עד שמתרגמים אותו.
 
 ## פניות והתראות במייל (Resend)
-- כל שליחה של טופס (`contact`, `chatbot`) מפעילה את `netlify/functions/submission-created.mjs`: הפנייה נשמרת ב-Netlify Blobs (store `leads`) ונשלח מייל למשרד דרך Resend, עם Reply-To לפונה וקישור לפנייה.
+- כל שליחה של טופס (`contact`, `chatbot`) נשלחת מהדפדפן ל-`netlify/functions/lead/lead.mjs` (`/api/lead`; אם נכשל – נשלח רגיל ל-Netlify Forms): הפנייה נשמרת ב-Netlify Blobs (store `leads`) ונשלח מייל למשרד דרך Resend, עם Reply-To לפונה וקישור לפנייה.
 - אזור הניהול: **"📥 פניות מהאתר"** בראש התפריט הצדדי (עם מונה פניות חדשות) → `/admin/leads/`: סינון, חיפוש, סטטוס (חדשה / בטיפול / טופלה), הערה פנימית, מחיקה, ייצוא ל-CSV. אותה כניסה של מערכת הניהול; ה-API `/api/leads` רק למשתמשים מחוברים.
 - משתני סביבה ב-Netlify (Functions, כל ההקשרים):
   - `RESEND_API_KEY` – חובה למיילים (בלעדיו הפניות נשמרות, בלי מייל)

@@ -1,4 +1,4 @@
-/* Inquiries screen: lists the form submissions saved by netlify/functions/submission-created.mjs.
+/* Inquiries screen: lists the form submissions saved by netlify/functions/lead/lead.mjs (/api/lead).
    Uses the same login as the content admin (Netlify Identity). */
 (function () {
   var STATUSES = { new: "חדשה", open: "בטיפול", done: "טופלה" };
