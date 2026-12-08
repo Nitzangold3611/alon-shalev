@@ -191,19 +191,21 @@ p { margin: 0 0 1em; }
 .about-img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
 .partners-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px; }
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
-.person { background: #fff; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr; }
-.person.is-partner { grid-template-columns: 220px 1fr; }
+.person { background: #fff; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+.person.is-partner { grid-template-columns: 220px 1fr; grid-template-rows: 1fr; }
 .person-photo { aspect-ratio: 4/5; overflow: hidden; background: var(--paper-3); }
 .person-photo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease), transform .6s var(--ease); }
 .person:hover .person-photo img { filter: grayscale(0); transform: scale(1.03); }
 .person-ph { display: grid; place-items: center; height: 100%; }
-.person-ph img { width: 30%; filter: none; opacity: .25; }
+.person-photo .person-ph img { width: 26%; height: auto; object-fit: contain; filter: none; opacity: .22; transform: none; }
 .person-body { padding: 26px 26px 24px; display: flex; flex-direction: column; }
 .person-role { font-size: .9rem; letter-spacing: 0; color: var(--muted); margin: 0 0 6px; font-weight: 500; }
 .person-name { font-size: 1.55rem; font-weight: 500; margin-bottom: 12px; }
 .person-bio { color: var(--ink-2); font-size: .96rem; flex: 1; }
 .person-bio p:last-child { margin: 0; }
-.person-bio.is-clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+/* Clamp by height (line-clamp breaks with several paragraphs: lines overlap) */
+.person-bio.is-clamped { max-height: calc(1.75em * 5); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+.person-bio p { margin: 0 0 .6em; }
 .bio-toggle { background: none; border: 0; padding: 0; margin-top: 8px; font: 500 .9rem var(--font); text-decoration: underline; cursor: pointer; align-self: flex-start; }
 .person-mail { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); text-decoration: none; font-size: .92rem; direction: ltr; justify-content: flex-end; }
 .person-mail:hover span { text-decoration: underline; }
@@ -401,7 +403,7 @@ p { margin: 0 0 1em; }
   body { font-size: 1rem; }
   .practice-grid, .post-grid, .why-grid { grid-template-columns: 1fr; }
   .contact-form { grid-template-columns: 1fr; }
-  .person.is-partner { grid-template-columns: 1fr; }
+  .person.is-partner { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .person.is-partner .person-photo { aspect-ratio: 4/4; }
   .footer-grid { grid-template-columns: 1fr; }
   .hero-buttons .icon-btn { width: 40px; height: 40px; }
