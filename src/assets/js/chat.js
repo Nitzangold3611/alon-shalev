@@ -166,7 +166,9 @@
         page: location.pathname, consent: "✓", lang: window.LANG || "he",
       });
       try {
-        const res = await fetch("/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: params.toString() });
+        // our endpoint saves the inquiry and emails the office; Netlify Forms is the fallback
+        let res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(params), form: "chatbot", consent: true }) }).catch(() => null);
+        if (!res || (!res.ok && res.status !== 400)) res = await fetch("/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: params.toString() });
         if (!res.ok) throw new Error(res.status);
         box.remove();
         bubble("bot", L("thanks"));

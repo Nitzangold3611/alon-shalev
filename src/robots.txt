@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://alon-shalev.netlify.app/sitemap.xml
+Sitemap: https://www.as-lawoffice.co.il/sitemap.xml
