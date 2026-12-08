@@ -1,5 +1,5 @@
 ---
-name: עדי זמר
+name: אדיר זמר
 role: " עורך דין - שותף"
 partner: false
 order: 3
