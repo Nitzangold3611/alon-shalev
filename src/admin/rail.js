@@ -7,6 +7,7 @@
   var ITEMS = [
     { id: "leads", href: "/admin/leads/", label: "פניות מהאתר", icon: "📥", area: "leads" },
     { id: "cases", href: "/cases/", label: "מערכת ניהול תיקים", icon: "🗂️", area: "cases" },
+    { id: "case-areas", href: "/cases/#/settings", label: "תחומים ושדות לתיקים", icon: "🧩", area: "admin" },
     { sep: "תוכן האתר", area: "content" },
     { id: "blog", href: base + "#/collections/blog", label: "מאמרים (בלוג)", icon: "📰", area: "content" },
     { id: "practice", href: base + "#/collections/practice", label: "תחומי התמחות וסליידר", icon: "⚖️", area: "content" },

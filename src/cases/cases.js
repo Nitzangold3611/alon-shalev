@@ -60,7 +60,7 @@
     el.textContent = text; el.className = "toast" + (err ? " err" : ""); el.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, err ? 5000 : 2600);
   }
-  var ERR = { forbidden: "אין לך הרשאה למערכת התיקים. פנו למנהל/ת המערכת.", too_large: "הקובץ גדול מ-20MB.", conflict: "מישהו אחר שמר שינוי באותו רגע. נסו שוב.", confirm_required: "מספר התיק שהוקלד אינו תואם.", not_found: "לא נמצא.", incomplete: "ההעלאה לא הושלמה. נסו שוב." };
+  var ERR = { missing: "חסרים שדות חובה.", bad_area: "התחום שנבחר לא קיים. רעננו את הדף.", no_areas: "צריך להשאיר לפחות תחום אחד.", forbidden: "אין לך הרשאה למערכת התיקים. פנו למנהל/ת המערכת.", too_large: "הקובץ גדול מ-20MB.", conflict: "מישהו אחר שמר שינוי באותו רגע. נסו שוב.", confirm_required: "מספר התיק שהוקלד אינו תואם.", not_found: "לא נמצא.", incomplete: "ההעלאה לא הושלמה. נסו שוב." };
   var errText = function (e) { return ERR[e && e.message] || "אירעה שגיאה (" + ((e && e.message) || "") + "). נסו שוב."; };
 
   // ---------- API ----------
@@ -190,7 +190,7 @@
     $("#logout").addEventListener("click", function () { var x = user(); x ? x.logout().then(function () { location.replace(location.pathname); }) : location.reload(); });
     window.addEventListener("hashchange", route);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && state.current && !$("#dlg").open) refreshCase(); });
-    route();
+    loadConfig().catch(function () {}).then(route);
   }
 
   function setNav(name) { $$(".top-nav a").forEach(function (a) { a.toggleAttribute("aria-current", a.dataset.nav === name); if (a.dataset.nav === name) a.setAttribute("aria-current", "page"); }); }
@@ -207,6 +207,7 @@
     if (parts[0] === "case" && parts[1]) return caseView(Number(parts[1]), parts[2]);
     if (parts[0] === "new") return newView();
     if (parts[0] === "upcoming") return upcomingView();
+    if (parts[0] === "settings") return settingsView();
     return listView();
   }
 
@@ -263,7 +264,7 @@
         var nh = c.nextHearing;
         return '<tr data-id="' + c.id + '">' +
           '<td class="no"><a href="#/case/' + c.id + '">' + hlText(c.no) + "</a></td>" +
-          '<td><div class="client">' + (hlText(c.name || c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + [c.name && c.clientName ? hlText(c.clientName) : "", c.represent ? "מייצגים: " + hlText(c.represent) : "", hlText(c.title)].filter(Boolean).join(" · ") + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
+          '<td><div class="client">' + (hlText(c.name || c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + (c.areaId ? hlText(c.sub || "") : [c.name && c.clientName ? hlText(c.clientName) : "", c.represent ? "מייצגים: " + hlText(c.represent) : "", hlText(c.title)].filter(Boolean).join(" · ")) + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
           '<td data-l="תחום">' + esc(c.area) + "</td>" +
           '<td data-l="עו&quot;ד">' + esc(c.lawyer) + "</td>" +
           '<td class="c-st"><span class="st st-' + c.status + '">' + STATUSES[c.status] + "</span></td>" +
@@ -298,123 +299,301 @@
     }).catch(errorView);
   }
 
-  // ---------- case form (new + edit) ----------
+  // ---------- case form (new + edit) – fields come from the area's definition ----------
+  var OTHER = "אחר";
+  function loadConfig(force) {
+    if (state.config && !force) return Promise.resolve(state.config);
+    return api("GET", "/config").then(function (j) {
+      state.config = j.config; state.fieldTypes = j.types; state.roles = j.roles; state.canEditConfig = j.canEdit;
+      var nav = $('[data-nav="settings"]'); if (nav) nav.hidden = !j.canEdit;
+      return j.config;
+    });
+  }
+  function areaById(id) { return ((state.config && state.config.areas) || []).filter(function (a) { return a.id === id; })[0] || null; }
+  var vText = function (v) { return v && typeof v === "object" && !Array.isArray(v) ? (v.value === OTHER && v.other ? v.other : v.value) : v == null ? "" : String(v); };
+
+  var fseq = 0;
+  function inputHtml(f, val, attrs) {
+    var id = "fx" + (++fseq), req = f.required ? " required" : "";
+    var lab = '<label for="' + id + '">' + esc(f.label) + (f.required ? " *" : "") + "</label>";
+    var a = attrs + ' id="' + id + '"' + req;
+    var v = val == null ? "" : val;
+    switch (f.type) {
+      case "textarea": return '<div class="field field-wide">' + lab + "<textarea" + a + ">" + esc(v) + "</textarea></div>";
+      case "select": {
+        var cur = typeof v === "object" ? v.value : v, other = typeof v === "object" ? v.other || "" : "";
+        var opts = (f.options || []).slice();
+        if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+        return '<div class="field">' + lab + "<select" + a + ' data-select><option value="">בחירה…</option>' + opts.map(function (o) { return '<option' + (o === cur ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>" +
+          '<input class="other-in" data-other aria-label="' + esc(f.label) + ' – פירוט" placeholder="פירוט" value="' + esc(other) + '"' + (cur === OTHER ? "" : " hidden") + "></div>";
+      }
+      default: {
+        var t = { date: "date", phone: "tel", email: "email", number: "text" }[f.type] || "text";
+        var extra = (f.type === "phone" || f.type === "email" || f.type === "idnum" || f.type === "number") ? ' dir="ltr"' : "";
+        if (f.type === "idnum") extra += ' inputmode="numeric"';
+        if (f.type === "number") extra += ' inputmode="decimal"';
+        return '<div class="field">' + lab + '<input type="' + t + '"' + a + extra + ' value="' + esc(v) + '"></div>';
+      }
+    }
+  }
+  function groupRow(f, row) {
+    row = row || {};
+    return '<div class="rep-row" role="group" aria-label="' + esc(f.label) + '">' + (f.sub || []).map(function (s) {
+      return inputHtml({ label: s.label, type: s.type, options: s.options }, row[s.id], ' data-k="' + esc(s.id) + '"');
+    }).join("") + '<button class="iconbtn rep-del" type="button" aria-label="הסרת שורה" title="הסרה">' + icon("x", 18) + "</button></div>";
+  }
+  function areaFieldsHtml(area, values) {
+    values = values || {};
+    var html = "", simple = [];
+    var flush = function () { if (simple.length) { html += '<div class="grid2">' + simple.join("") + "</div>"; simple = []; } };
+    area.fields.forEach(function (f) {
+      if (f.type === "group") {
+        flush();
+        var rows = (values[f.id] || []).slice(); if (!rows.length) rows.push({});
+        html += '<div class="group" data-group="' + esc(f.id) + '"><h3 class="sub-h">' + esc(f.label) + '</h3><div class="rep">' + rows.map(function (r) { return groupRow(f, r); }).join("") + "</div>" +
+          '<button class="btn btn-sm rep-add" type="button" data-add="' + esc(f.id) + '">+ הוספה</button></div>';
+      } else if (f.type === "textarea") { flush(); html += inputHtml(f, values[f.id], ' data-f="' + esc(f.id) + '"'); }
+      else simple.push(inputHtml(f, values[f.id], ' data-f="' + esc(f.id) + '"'));
+    });
+    flush();
+    return html || '<p class="muted">לתחום הזה עוד לא הוגדרו שדות.</p>';
+  }
+  // Cases opened before areas existed: offer their old details in the matching fields
+  function legacyValues(c) {
+    if (c.type || !c.client) return {};
+    var P = parties(c), rep = repLabel(c);
+    var clients = [{ name: c.client.name, idNum: c.client.idNum, phone: c.client.phone }].concat(P.extraClients).filter(function (x) { return x.name || x.idNum || x.phone; });
+    return { name: c.name || c.title || "", represent: rep === "שכירות" ? "שוכר" : rep, clients: clients,
+      oppLawyers: P.oppLawyer.name || P.oppLawyer.phone || P.oppLawyer.email ? [P.oppLawyer] : [], opponents: P.opponents,
+      clientName: c.client.name, idNum: c.client.idNum, email: c.client.email, phone: c.client.phone, procNum: c.matter && c.matter.procNum };
+  }
+
   function caseForm(c) {
-    c = c || { client: {}, matter: {}, status: "open" };
-    var P = parties(c);
-    var v = function (x) { return esc(x || ""); };
+    var isNew = !c;
+    c = c || { status: "open" };
+    var areas = state.config.areas, typeId = c.type || (isNew && areas.length === 1 ? areas[0].id : "");
+    var values = c.type ? c.fields || {} : legacyValues(c);
     var lawyers = ["נטלי שלו", "מישל אלון", "אדיר זמר", "שגיא צרויה"];
+    var v = function (x) { return esc(x || ""); };
     return '<form id="cf" novalidate>' +
-      '<fieldset><legend>התיק</legend><div class="grid2">' +
-      '<div class="field"><label for="f-name">שם התיק *</label><input id="f-name" name="name" required value="' + v(c.name) + '" placeholder="לדוגמה: ישראלי – רכישת דירה"></div>' +
+      '<fieldset><legend>תחום</legend>' +
+      (!isNew && !c.type ? '<p class="note-box">התיק נפתח לפני שהוגדרו תחומים. בחרו תחום, בדקו את הפרטים ושמרו.</p>' : "") +
+      '<div class="field" style="max-width:420px"><label for="f-type">תחום התיק *</label><select id="f-type" required><option value="">בחירת תחום…</option>' +
+      areas.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === typeId ? " selected" : "") + ">" + esc(a.label) + "</option>"; }).join("") + "</select></div></fieldset>" +
+      '<fieldset id="area-box"' + (typeId ? "" : " hidden") + '><legend id="area-legend">' + esc(typeId && areaById(typeId) ? "פרטי התיק – " + areaById(typeId).label : "פרטי התיק") + '</legend><div id="area-fields">' + (typeId && areaById(typeId) ? areaFieldsHtml(areaById(typeId), values) : "") + "</div></fieldset>" +
+      '<fieldset id="gen-box"' + (typeId ? "" : " hidden") + '><legend>טיפול בתיק</legend><div class="grid2">' +
       '<div class="field"><label for="f-lawyer">עו"ד אחראי/ת</label><input id="f-lawyer" name="lawyer" list="dl-lawyers" value="' + v(c.lawyer) + '"></div>' +
-      '<div class="field"><label for="f-rep">את מי מייצגים *</label><select id="f-rep" name="represent" required><option value="">בחירה…</option>' + Object.keys(REPRESENT).map(function (k) { return '<option value="' + k + '"' + (c.represent === k ? " selected" : "") + ">" + REPRESENT[k] + "</option>"; }).join("") + "</select>" +
-      '<div id="f-rep-o-w" style="margin-top:8px"' + (c.represent === "other" ? "" : " hidden") + '><label class="sr-only" for="f-rep-o">פירוט – את מי מייצגים</label><input id="f-rep-o" name="representOther" value="' + v(c.representOther) + '" placeholder="פירוט (לדוגמה: יורשים, חברה, בעלי דירות)"></div></div>' +
-      '<div class="field"><label for="f-area">תחום</label><input id="f-area" name="matter.area" list="dl-areas" value="' + v(c.matter.area) + '"></div>' +
       '<div class="field"><label for="f-status">סטטוס</label><select id="f-status" name="status">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="f-opened">תאריך פתיחה</label><input id="f-opened" name="openedAt" type="date" value="' + (c.openedAt ? dayKey(c.openedAt) : todayKey()) + '"></div>' +
       "</div>" +
-      '<div class="field"><label for="f-desc">תיאור</label><textarea id="f-desc" name="description">' + v(c.description) + "</textarea></div></fieldset>" +
-      '<fieldset><legend>פרטי הלקוח</legend><div class="grid2">' +
-      '<div class="field"><label for="f-cname">שם הלקוח *</label><input id="f-cname" name="client.name" required value="' + v(c.client.name) + '"></div>' +
-      '<div class="field"><label for="f-cid">ת.ז. / ח.פ.</label><input id="f-cid" name="client.idNum" inputmode="numeric" dir="ltr" value="' + v(c.client.idNum) + '"></div>' +
-      '<div class="field"><label for="f-cphone">טלפון</label><input id="f-cphone" name="client.phone" type="tel" dir="ltr" value="' + v(c.client.phone) + '"></div>' +
-      '<div class="field"><label for="f-cemail">דוא"ל</label><input id="f-cemail" name="client.email" type="email" dir="ltr" value="' + v(c.client.email) + '"></div>' +
-      "</div>" +
-      '<div class="field"><label for="f-caddr">כתובת</label><input id="f-caddr" name="client.address" value="' + v(c.client.address) + '"></div>' +
-      '<h3 class="sub-h">לקוחות נוספים בתיק</h3>' + repBlock("extraClients", P.extraClients) + "</fieldset>" +
-      '<fieldset><legend>פרטי ההליך</legend><div class="grid2">' +
-      '<div class="field"><label for="f-court">בית משפט / ערכאה</label><input id="f-court" name="matter.court" value="' + v(c.matter.court) + '" placeholder="לדוגמה: שלום חיפה"></div>' +
-      '<div class="field"><label for="f-proc">מספר הליך</label><input id="f-proc" name="matter.procNum" dir="ltr" value="' + v(c.matter.procNum) + '" placeholder="12345-01-26"></div>' +
-      "</div></fieldset>" +
-      '<fieldset><legend>הצד השני</legend>' +
-      '<h3 class="sub-h" style="margin-top:0;padding-top:0;border-top:0">עו"ד המייצג את הצד השני</h3><div class="grid3">' +
-      '<div class="field"><label for="f-ol-name">שם עו"ד</label><input id="f-ol-name" name="oppLawyer.name" value="' + v(P.oppLawyer.name) + '"></div>' +
-      '<div class="field"><label for="f-ol-phone">טלפון</label><input id="f-ol-phone" name="oppLawyer.phone" type="tel" dir="ltr" value="' + v(P.oppLawyer.phone) + '"></div>' +
-      '<div class="field"><label for="f-ol-email">דוא"ל</label><input id="f-ol-email" name="oppLawyer.email" type="email" dir="ltr" value="' + v(P.oppLawyer.email) + '"></div></div>' +
-      '<h3 class="sub-h">פרטי הצד השני</h3>' + repBlock("opponents", P.opponents, 1) + "</fieldset>" +
-      '<datalist id="dl-areas">' + AREAS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join("") + "</datalist>" +
+      '<div class="field"><label for="f-desc">הערות כלליות</label><textarea id="f-desc" name="description">' + v(c.description) + "</textarea></div></fieldset>" +
       '<datalist id="dl-lawyers">' + lawyers.map(function (a) { return '<option value="' + esc(a) + '">'; }).join("") + "</datalist>" +
       '<div class="page-head"><button class="btn btn-dark" type="submit">' + (c.id ? "שמירת שינויים" : "פתיחת התיק") + '</button><a class="btn" href="' + (c.id ? "#/case/" + c.id : "#/") + '">ביטול</a></div>' +
       "</form>";
   }
-  // ---- repeatable rows (extra clients, other-side parties) ----
-  var LISTS = {
-    extraClients: { title: "לקוח נוסף", add: "+ הוספת לקוח", fields: [["name", "שם", ""], ["idNum", "ת.ז. / ח.פ.", "ltr"], ["phone", "טלפון", "ltr"]] },
-    opponents: { title: "צד", add: "+ הוספת צד", fields: [["name", "שם", ""], ["idNum", "ת.ז. / ח.פ.", "ltr"]] },
-  };
-  var rowSeq = 0;
-  function rowHtml(list, item) {
-    var L = LISTS[list], n = ++rowSeq;
-    return '<div class="rep-row" data-list="' + list + '" role="group" aria-label="' + L.title + '">' + L.fields.map(function (f) {
-      return '<div class="field"><label for="r' + n + f[0] + '">' + f[1] + '</label><input id="r' + n + f[0] + '" data-k="' + f[0] + '"' + (f[2] ? ' dir="ltr"' : "") + (f[0] === "phone" ? ' type="tel"' : "") + ' value="' + esc((item || {})[f[0]] || "") + '"></div>';
-    }).join("") + '<button class="iconbtn rep-del" type="button" aria-label="הסרת ' + L.title + '" title="הסרה">' + icon("x", 18) + "</button></div>";
+
+  function bindForm(form, c) {
+    var keep = c ? (c.type ? c.fields || {} : legacyValues(c)) : {};
+    $("#f-type", form).addEventListener("change", function (e) {
+      var area = areaById(e.target.value);
+      if (area) { var cur = readValues(form); Object.keys(cur).forEach(function (k) { keep[k] = cur[k]; }); }
+      $("#area-box", form).hidden = $("#gen-box", form).hidden = !area;
+      if (!area) return;
+      $("#area-legend", form).textContent = "פרטי התיק – " + area.label;
+      $("#area-fields", form).innerHTML = areaFieldsHtml(area, keep);
+      var first = $("#area-fields input, #area-fields select, #area-fields textarea", form); if (first) first.focus();
+    });
+    form.addEventListener("change", function (e) {
+      if (!e.target.matches("[data-select]")) return;
+      var o = e.target.parentNode.querySelector("[data-other]");
+      o.hidden = e.target.value !== OTHER; if (!o.hidden) o.focus();
+    });
+    form.addEventListener("click", function (e) {
+      var add = e.target.closest("[data-add]");
+      if (add) {
+        var area = areaById($("#f-type", form).value), f = area && area.fields.filter(function (x) { return x.id === add.dataset.add; })[0];
+        if (!f) return;
+        var box = $(".rep", add.parentNode);
+        box.insertAdjacentHTML("beforeend", groupRow(f));
+        $(".rep-row:last-child input, .rep-row:last-child select", box).focus();
+      }
+      var del = e.target.closest(".rep-del");
+      if (del) { var row = del.closest(".rep-row"), next = row.nextElementSibling || row.previousElementSibling; var grp = row.closest(".group"); row.remove(); (next ? $("input, select", next) : $("[data-add]", grp)).focus(); }
+    });
   }
-  function repBlock(list, items, minRows) {
-    items = (items || []).slice();
-    while (items.length < (minRows || 0)) items.push({});
-    return '<div class="rep" data-rep="' + list + '">' + items.map(function (it) { return rowHtml(list, it); }).join("") + "</div>" +
-      '<button class="btn btn-sm rep-add" type="button" data-add="' + list + '">' + LISTS[list].add + "</button>";
+  function selVal(sel) {
+    var o = sel.parentNode.querySelector("[data-other]");
+    return sel.value === OTHER ? { value: OTHER, other: o ? o.value.trim() : "" } : sel.value;
   }
-  function parties(c) { // same as withParties() on the server – older cases kept the other side as text
+  function readValues(form) {
+    var out = {};
+    $$("#area-fields [data-f]", form).forEach(function (el) { out[el.dataset.f] = el.matches("[data-select]") ? selVal(el) : el.value.trim(); });
+    $$("#area-fields [data-group]", form).forEach(function (g) {
+      out[g.dataset.group] = $$(".rep-row", g).map(function (row) {
+        var o = {}; $$("[data-k]", row).forEach(function (el) { o[el.dataset.k] = el.matches("[data-select]") ? selVal(el) : el.value.trim(); }); return o;
+      }).filter(function (o) { return Object.keys(o).some(function (k) { return vText(o[k]); }); });
+    });
+    return out;
+  }
+  function readForm(form) {
+    var out = { type: $("#f-type", form).value, fields: readValues(form) };
+    $$("#gen-box [name]", form).forEach(function (el) { out[el.name] = el.value.trim(); });
+    if (out.openedAt) out.openedAt = fromLocal(out.openedAt, "12:00");
+    return out;
+  }
+  function validate(form) {
+    var bad = $$("[required]", form).filter(function (el) { return !el.closest("[hidden]") && !el.value.trim(); });
+    $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    if (bad.length) { bad.forEach(function (el) { el.setAttribute("aria-invalid", "true"); }); bad[0].focus(); toast("נא למלא את שדות החובה (*).", true); return false; }
+    return true;
+  }
+  function parties(c) { // older cases kept the other side as text
     var opp = (c.opponents && c.opponents.length) ? c.opponents : (c.matter && c.matter.opponent ? [{ name: c.matter.opponent, idNum: "" }] : []);
     var law = c.oppLawyer || { name: "", phone: "", email: "" };
     if (!law.name && c.matter && c.matter.opponentLawyer) law = { name: c.matter.opponentLawyer, phone: law.phone || "", email: law.email || "" };
     return { extraClients: c.extraClients || [], opponents: opp, oppLawyer: law };
   }
 
-  function bindForm(form) {
-    form.addEventListener("click", function (e) {
-      var add = e.target.closest("[data-add]");
-      if (add) {
-        var box = $('[data-rep="' + add.dataset.add + '"]', form);
-        box.insertAdjacentHTML("beforeend", rowHtml(add.dataset.add));
-        $(".rep-row:last-child input", box).focus();
-      }
-      var del = e.target.closest(".rep-del");
-      if (del) { var row = del.closest(".rep-row"), next = row.nextElementSibling || row.previousElementSibling; row.remove(); (next ? $("input", next) : $('[data-add]', form)).focus(); }
-    });
-    var sel = $("#f-rep", form), w = $("#f-rep-o-w", form);
-    if (sel) sel.addEventListener("change", function () { w.hidden = sel.value !== "other"; if (!w.hidden) $("#f-rep-o", form).focus(); });
-  }
-  function readForm(form) {
-    var out = { client: {}, matter: {}, oppLawyer: {} };
-    Object.keys(LISTS).forEach(function (list) {
-      out[list] = $$('.rep-row[data-list="' + list + '"]', form).map(function (row) {
-        var o = {}; $$("input[data-k]", row).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o;
-      }).filter(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); });
-    });
-    $$("[name]", form).forEach(function (el) {
-      var n = el.name.split(".");
-      if (n.length === 2) out[n[0]][n[1]] = el.value.trim(); else out[n[0]] = el.value.trim();
-    });
-    if (out.openedAt) out.openedAt = fromLocal(out.openedAt, "12:00");
-    return out;
-  }
-  function validate(form) {
-    var bad = $$("[required]", form).filter(function (el) { return !el.value.trim(); });
-    $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
-    if (bad.length) { bad.forEach(function (el) { el.setAttribute("aria-invalid", "true"); }); bad[0].focus(); toast("נא למלא את שדות החובה (*).", true); return false; }
-    return true;
-  }
-
   function newView() {
     setNav("list"); state.current = null;
     document.title = "תיק חדש | מערכת ניהול תיקים";
-    main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" + caseForm());
-    var f = $("#cf");
-    bindForm(f);
-    $("#f-name").focus();
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (!validate(f)) return;
-      var b = $("button[type=submit]", f); b.disabled = true; b.textContent = "שומר…";
-      api("POST", "", readForm(f)).then(function (j) {
-        toast("נפתח תיק " + String(j.case.id).padStart(4, "0"));
-        state.current = j.case;
-        location.hash = "#/case/" + j.case.id;
-      }).catch(function (err) { b.disabled = false; b.textContent = "פתיחת התיק"; if (err.message !== "login") toast(errText(err), true); });
+    loadingView();
+    loadConfig().then(function () {
+      main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" + caseForm());
+      var f = $("#cf");
+      bindForm(f);
+      $("#f-type").focus();
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!validate(f)) return;
+        var b = $("button[type=submit]", f); b.disabled = true; b.textContent = "שומר…";
+        api("POST", "", readForm(f)).then(function (j) {
+          toast("נפתח תיק " + String(j.case.id).padStart(4, "0"));
+          state.current = j.case;
+          location.hash = "#/case/" + j.case.id;
+        }).catch(function (err) { b.disabled = false; b.textContent = "פתיחת התיק"; if (err.message !== "login") toast(errText(err), true); });
+      });
+    }).catch(errorView);
+  }
+
+  // ---------- settings: areas and their fields (admins) ----------
+  var draft = null, selArea = 0;
+  function settingsView() {
+    setNav("settings"); state.current = null;
+    document.title = "תחומים ושדות | מערכת ניהול תיקים";
+    loadingView();
+    loadConfig(true).then(function () {
+      if (!state.canEditConfig) return main('<div class="empty">רק מנהל/ת יכול/ה לערוך תחומים ושדות.</div>');
+      draft = JSON.parse(JSON.stringify(state.config)); selArea = Math.min(selArea, draft.areas.length - 1);
+      renderSettings();
+    }).catch(errorView);
+  }
+  var nid = function (p) { return p + Math.random().toString(36).slice(2, 8); };
+  function typeOptions(cur, allowGroup) {
+    return Object.keys(state.fieldTypes).filter(function (k) { return allowGroup || k !== "group"; }).map(function (k) { return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + esc(state.fieldTypes[k]) + "</option>"; }).join("");
+  }
+  function roleOptions(cur) { return Object.keys(state.roles).map(function (k) { return '<option value="' + k + '"' + (k === (cur || "") ? " selected" : "") + ">" + esc(state.roles[k]) + "</option>"; }).join(""); }
+  function optionsEditor(path, f) {
+    return '<div class="opts"><span class="lbl">ערכים לבחירה</span>' + (f.options || []).map(function (o, i) {
+      return '<div class="opt-row"><label class="sr-only" for="o-' + path + "-" + i + '">ערך ' + (i + 1) + '</label><input class="inp" id="o-' + path + "-" + i + '" data-path="' + path + '" data-opt="' + i + '" value="' + esc(o) + '"><button class="iconbtn" type="button" data-act="del-opt" data-path="' + path + '" data-i="' + i + '" aria-label="מחיקת הערך ' + esc(o) + '">' + icon("x", 16) + "</button></div>";
+    }).join("") + '<button class="btn btn-sm" type="button" data-act="add-opt" data-path="' + path + '">+ הוספת ערך</button>' +
+      '<p class="hint">ערך בשם "אחר" פותח בטופס שדה טקסט לפירוט.</p></div>';
+  }
+  function fieldEditor(f, path, i, count, isSub) {
+    var lbl = isSub ? "שדה בקבוצה" : "שדה";
+    return '<div class="fe' + (isSub ? " fe-sub" : "") + '" data-fe="' + path + '">' +
+      '<div class="fe-row">' +
+      '<div class="field"><label for="fl-' + path + '">שם ה' + lbl + '</label><input class="inp" id="fl-' + path + '" data-path="' + path + '" data-prop="label" value="' + esc(f.label) + '"></div>' +
+      '<div class="field"><label for="ft-' + path + '">סוג השדה</label><select class="inp" id="ft-' + path + '" data-path="' + path + '" data-prop="type">' + typeOptions(f.type, !isSub) + "</select></div>" +
+      '<div class="field"><label for="fr-' + path + '">תפקיד</label><select class="inp" id="fr-' + path + '" data-path="' + path + '" data-prop="role">' + roleOptions(f.role) + "</select></div>" +
+      (isSub || f.type === "group" ? "" : '<label class="chk"><input type="checkbox" data-path="' + path + '" data-prop="required"' + (f.required ? " checked" : "") + "> חובה</label>") +
+      '<div class="fe-act">' +
+      '<button class="iconbtn" type="button" data-act="up" data-path="' + path + '"' + (i === 0 ? " disabled" : "") + ' aria-label="הזזה למעלה: ' + esc(f.label) + '" title="למעלה">▲</button>' +
+      '<button class="iconbtn" type="button" data-act="down" data-path="' + path + '"' + (i === count - 1 ? " disabled" : "") + ' aria-label="הזזה למטה: ' + esc(f.label) + '" title="למטה">▼</button>' +
+      '<button class="iconbtn" type="button" data-act="del" data-path="' + path + '" aria-label="מחיקת ה' + lbl + ": " + esc(f.label) + '" title="מחיקה">' + icon("trash", 16) + "</button></div></div>" +
+      (f.type === "select" ? optionsEditor(path, f) : "") +
+      (f.type === "group" ? '<div class="subs"><span class="lbl">השדות בכל שורה (כפתור + בטופס מוסיף שורה)</span>' + (f.sub || []).map(function (s, j) { return fieldEditor(s, path + ".sub." + j, j, f.sub.length, true); }).join("") +
+        '<button class="btn btn-sm" type="button" data-act="add-sub" data-path="' + path + '">+ הוספת שדה לקבוצה</button></div>' : "") +
+      "</div>";
+  }
+  function renderSettings() {
+    var a = draft.areas[selArea];
+    main('<div class="page-head"><h1>תחומים ושדות</h1><button class="btn btn-dark" type="button" id="cfg-save">שמירת ההגדרות</button></div>' +
+      '<p class="muted" style="margin-top:-8px">כאן מגדירים את התחומים, ואילו שדות יופיעו בטופס התיק בכל תחום. שינוי לא מוחק מידע מתיקים קיימים.</p>' +
+      '<div class="cfg"><nav class="cfg-areas" aria-label="תחומים"><ul>' + draft.areas.map(function (x, i) {
+        return '<li><button type="button" data-area="' + i + '"' + (i === selArea ? ' aria-current="true"' : "") + ">" + esc(x.label || "(ללא שם)") + '<span class="n">' + x.fields.length + "</span></button></li>";
+      }).join("") + '</ul><button class="btn btn-sm" type="button" data-act="add-area">+ תחום חדש</button></nav>' +
+      '<section class="cfg-main panel" aria-labelledby="cfg-h">' + (a ?
+        '<div class="panel-h"><h2 id="cfg-h">' + esc(a.label || "תחום חדש") + '</h2><button class="btn btn-sm btn-danger" type="button" data-act="del-area">מחיקת התחום</button></div><div class="panel-b">' +
+        '<div class="field" style="max-width:420px"><label for="area-label">שם התחום</label><input class="inp" id="area-label" data-area-label value="' + esc(a.label) + '"></div>' +
+        '<h3 class="sub-h">השדות בטופס</h3>' + (a.fields.length ? a.fields.map(function (f, i) { return fieldEditor(f, String(i), i, a.fields.length, false); }).join("") : '<p class="muted">עוד אין שדות.</p>') +
+        '<button class="btn" type="button" data-act="add-field">+ הוספת שדה</button></div>' : '<div class="panel-b">אין תחומים.</div>') +
+      "</section></div>");
+    var root = $("#main");
+    $("#cfg-save").addEventListener("click", saveSettings);
+    root.addEventListener("input", onSettingsInput);
+    root.addEventListener("change", onSettingsInput);
+    root.addEventListener("click", onSettingsClick);
+  }
+  function getAt(path) { // "2" or "2.sub.1" → { list, i, obj }
+    var a = draft.areas[selArea], parts = path.split(".sub."), list = a.fields, obj = list[+parts[0]], i = +parts[0];
+    if (parts.length > 1) { list = obj.sub; i = +parts[1]; obj = list[i]; }
+    return { list: list, i: i, obj: obj };
+  }
+  function onSettingsInput(e) {
+    var t = e.target;
+    if (t.hasAttribute("data-area-label")) { draft.areas[selArea].label = t.value; var b = $('[data-area="' + selArea + '"]'); if (b) b.firstChild.textContent = t.value || "(ללא שם)"; $("#cfg-h").textContent = t.value || "תחום חדש"; return; }
+    if (!t.dataset.path) return;
+    var at = getAt(t.dataset.path);
+    if (t.dataset.opt != null) { at.obj.options[+t.dataset.opt] = t.value; return; }
+    var prop = t.dataset.prop; if (!prop) return;
+    if (prop === "required") at.obj.required = t.checked;
+    else if (prop === "type") {
+      if (e.type !== "change") return;
+      at.obj.type = t.value;
+      if (t.value === "select" && !at.obj.options) at.obj.options = [""];
+      if (t.value === "group" && !at.obj.sub) at.obj.sub = [{ id: nid("f_"), label: "שם", type: "text" }];
+      rerender(t.id);
+    } else at.obj[prop] = t.value;
+  }
+  function rerender(focusId) { var y = window.scrollY; renderSettings(); window.scrollTo(0, y); var el = focusId && document.getElementById(focusId); if (el) el.focus(); }
+  function onSettingsClick(e) {
+    var ab = e.target.closest("[data-area]");
+    if (ab) { selArea = +ab.dataset.area; return rerender(); }
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var a = draft.areas[selArea], act = b.dataset.act, at = b.dataset.path != null ? getAt(b.dataset.path) : null;
+    if (act === "add-area") { draft.areas.push({ id: nid("a_"), label: "תחום חדש", fields: [] }); selArea = draft.areas.length - 1; rerender("area-label"); $("#area-label").select(); }
+    else if (act === "del-area") {
+      if (draft.areas.length < 2) return toast(ERR.no_areas, true);
+      if (!confirm('למחוק את התחום "' + a.label + '"? תיקים קיימים בתחום הזה יישארו, אבל לא ניתן יהיה לערוך את השדות שלהם עד שתבחרו להם תחום אחר.')) return;
+      draft.areas.splice(selArea, 1); selArea = 0; rerender();
+    }
+    else if (act === "add-field") { a.fields.push({ id: nid("f_"), label: "", type: "text", required: false, role: "" }); rerender("fl-" + (a.fields.length - 1)); }
+    else if (act === "add-sub") { at.obj.sub.push({ id: nid("f_"), label: "", type: "text", role: "" }); rerender("fl-" + b.dataset.path + ".sub." + (at.obj.sub.length - 1)); }
+    else if (act === "del") { if (!confirm('למחוק את השדה "' + (at.obj.label || "") + '"? המידע שכבר נשמר בתיקים לא יימחק.')) return; at.list.splice(at.i, 1); rerender(); }
+    else if (act === "up" || act === "down") {
+      var j = at.i + (act === "up" ? -1 : 1); if (j < 0 || j >= at.list.length) return;
+      var tmp = at.list[at.i]; at.list[at.i] = at.list[j]; at.list[j] = tmp;
+      var np = b.dataset.path.replace(/(\d+)$/, String(j)); rerender(); var nb = $('[data-act="' + act + '"][data-path="' + np + '"]'); (nb && !nb.disabled ? nb : $('[data-path="' + np + '"]')).focus();
+    }
+    else if (act === "add-opt") { (at.obj.options = at.obj.options || []).push(""); rerender("o-" + b.dataset.path + "-" + (at.obj.options.length - 1)); }
+    else if (act === "del-opt") { at.obj.options.splice(+b.dataset.i, 1); rerender(); }
+  }
+  function saveSettings() {
+    var bad = [];
+    draft.areas.forEach(function (a) {
+      if (!a.label.trim()) bad.push("תחום בלי שם");
+      a.fields.forEach(function (f) {
+        if (!f.label.trim()) bad.push("שדה בלי שם בתחום " + a.label);
+        if (f.type === "select" && !(f.options || []).some(function (o) { return o.trim(); })) bad.push('לשדה "' + f.label + '" אין ערכים לבחירה');
+        if (f.type === "group" && !(f.sub || []).some(function (s) { return s.label.trim(); })) bad.push('בקבוצה "' + f.label + '" אין שדות');
+      });
     });
+    if (bad.length) return toast(bad[0], true);
+    var b = $("#cfg-save"); b.disabled = true; b.textContent = "שומר…";
+    api("PUT", "/config", { areas: draft.areas }).then(function (j) {
+      state.config = j.config; draft = JSON.parse(JSON.stringify(j.config)); b.disabled = false; b.textContent = "שמירת ההגדרות"; rerender(); toast("ההגדרות נשמרו");
+    }).catch(function (err) { b.disabled = false; b.textContent = "שמירת ההגדרות"; toast(errText(err), true); });
   }
 
   // ---------- case page ----------
@@ -434,23 +613,26 @@
   function renderCase(keepFocus) {
     var c = state.current;
     var no = String(c.id).padStart(4, "0");
-    document.title = "תיק " + no + " – " + (c.name || c.client.name || c.title) + " | מערכת ניהול תיקים";
+    var D = c.display || null, cl = c.client || {}, mt = c.matter || {};
+    var heading = D ? D.name || D.clientName || "ללא שם" : c.name || cl.name || "ללא לקוח";
+    document.title = "תיק " + no + " – " + heading + " | מערכת ניהול תיקים";
     var readyDocs = c.docs.filter(function (d) { return d.status === "ready"; });
     var openH = c.hearings.filter(function (h) { return !h.done; });
     var fact = function (l, v, cls) { return v ? "<div><dt>" + l + '</dt><dd class="' + (cls || "") + '">' + v + "</dd></div>" : ""; };
-    var tel = (c.client.phone || "").replace(/[^\d+]/g, "");
+    var tel = (cl.phone || "").replace(/[^\d+]/g, "");
     var tabs = [["timeline", "השתלשלות"], ["docs", "מסמכים", readyDocs.length], ["hearings", "דיונים ומועדים", openH.length], ["details", "פרטי התיק"]];
     var active = document.activeElement && document.activeElement.id;
     main(
       '<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a>" +
-      '<section class="case-top" aria-labelledby="case-h"><div class="case-title"><span class="case-no">תיק ' + no + '</span><h1 id="case-h">' + esc(c.name || c.client.name || "ללא לקוח") + (c.title ? ' <span class="muted" style="font-weight:300">· ' + esc(c.title) + "</span>" : "") + "</h1>" +
+      '<section class="case-top" aria-labelledby="case-h"><div class="case-title"><span class="case-no">תיק ' + no + '</span><h1 id="case-h">' + esc(heading) + (D ? ' <span class="muted" style="font-weight:300">· ' + esc(D.areaLabel) + "</span>" : c.title ? ' <span class="muted" style="font-weight:300">· ' + esc(c.title) + "</span>" : "") + "</h1>" +
       '<label class="sr-only" for="cst">סטטוס התיק</label><select id="cst">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<dl class="facts">' +
-      (c.name ? fact("לקוח", esc(c.client.name)) : "") + fact("את מי מייצגים", esc(repLabel(c))) + fact("תחום", esc(c.matter.area)) + fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
-      fact("טלפון", tel ? '<a href="tel:' + esc(tel) + '" class="ltr">' + esc(c.client.phone) + "</a>" : "") +
-      fact("דוא\"ל", c.client.email ? '<a href="mailto:' + esc(c.client.email) + '" class="ltr">' + esc(c.client.email) + "</a>" : "") +
-      fact("ת.ז. / ח.פ.", esc(c.client.idNum), "ltr") + fact("בית משפט", esc(c.matter.court)) + fact("מספר הליך", esc(c.matter.procNum), "ltr") +
-      partyFacts(c) + fact("נפתח", fDate(c.openedAt)) +
+      (D ? typedFacts(c) : (c.name ? fact("לקוח", esc(cl.name)) : "") + fact("את מי מייצגים", esc(repLabel(c))) + fact("תחום", esc(mt.area)) +
+        fact("טלפון", tel ? '<a href="tel:' + esc(tel) + '" class="ltr">' + esc(cl.phone) + "</a>" : "") +
+        fact("דוא\"ל", cl.email ? '<a href="mailto:' + esc(cl.email) + '" class="ltr">' + esc(cl.email) + "</a>" : "") +
+        fact("ת.ז. / ח.פ.", esc(cl.idNum), "ltr") + fact("בית משפט", esc(mt.court)) + fact("מספר הליך", esc(mt.procNum), "ltr") + partyFacts(c)) +
+      fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
+      fact("נפתח", fDate(c.openedAt)) +
       (openH[0] ? fact("מועד קרוב", '<span class="due' + (isSoon(nextOpen(c).date) ? " soon" : "") + '">' + fDate(nextOpen(c).date) + " · " + esc(nextOpen(c).title) + "</span>") : "") +
       "</dl></section>" +
       '<div class="tabs" role="tablist" aria-label="חלקי התיק">' + tabs.map(function (t) { return '<button role="tab" id="tab-' + t[0] + '" aria-controls="panel" aria-selected="' + (state.tab === t[0]) + '" tabindex="' + (state.tab === t[0] ? 0 : -1) + '" data-tab="' + t[0] + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + "</span>" : "") + "</button>"; }).join("") + "</div>" +
@@ -469,6 +651,27 @@
     });
     ({ timeline: renderTimeline, docs: renderDocs, hearings: renderHearings, details: renderDetails })[state.tab](c);
     if (keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
+  }
+  // Facts for a case with an area: every filled field, in the area's order (+ values of fields since removed)
+  function fmtVal(type, v) {
+    var t = vText(v); if (!t) return "";
+    if (type === "phone") { var d = t.replace(/[^\d+]/g, ""); return '<a href="tel:' + esc(d) + '" class="ltr">' + esc(t) + "</a>"; }
+    if (type === "email") return '<a href="mailto:' + esc(t) + '" class="ltr">' + esc(t) + "</a>";
+    if (type === "date") return fDate(t + "T12:00:00Z");
+    if (type === "idnum" || type === "number") return '<span class="ltr">' + esc(t) + "</span>";
+    return esc(t);
+  }
+  function typedFacts(c) {
+    var area = areaById(c.type), vals = c.fields || {}, out = '<div><dt>תחום</dt><dd>' + esc(c.display.areaLabel) + "</dd></div>";
+    var fields = area ? area.fields : [];
+    fields.forEach(function (f) {
+      var v = vals[f.id], html = "";
+      if (f.type === "group") html = (v || []).map(function (row) { return (f.sub || []).map(function (s) { return fmtVal(s.type, row[s.id]); }).filter(Boolean).join(" · "); }).filter(Boolean).join("<br>");
+      else html = fmtVal(f.type, v);
+      if (!html || (f.role === "title" && f.type !== "group")) return;
+      out += '<div' + (f.type === "group" || f.type === "textarea" ? ' class="wide"' : "") + "><dt>" + esc(f.label) + "</dt><dd>" + html + "</dd></div>";
+    });
+    return out;
   }
   function partyFacts(c) {
     var P = parties(c);
@@ -693,12 +896,13 @@
   // ---- details ----
   function renderDetails(c) {
     var p = $("#panel");
+    if (!state.config) { p.innerHTML = '<p class="muted">טוען…</p>'; return loadConfig().then(function () { if (state.tab === "details") renderDetails(state.current); }).catch(errorView); }
     var no = String(c.id).padStart(4, "0");
     p.innerHTML = caseForm(c) +
       '<div class="danger-zone"><h3>מחיקת התיק</h3><p style="margin:0 0 10px">המחיקה כוללת את כל המסמכים, ההערות וההשתלשלות, ולא ניתן לשחזר אותה. לסגירת תיק שהטיפול בו הסתיים – שנו את הסטטוס ל"סגור".</p>' +
       '<button class="btn btn-danger" type="button" id="del-case">מחיקת תיק ' + no + "</button></div>";
     var f = $("#cf");
-    bindForm(f);
+    bindForm(f, c);
     $("a.btn", f).addEventListener("click", function (e) { e.preventDefault(); state.tab = "timeline"; renderCase(); });
     f.addEventListener("submit", function (e) {
       e.preventDefault(); if (!validate(f)) return;

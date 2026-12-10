@@ -2,6 +2,7 @@
 //
 //   GET    /api/cases?q=&status=            list (+ search by any word, name, number, date)
 //   GET    /api/cases/upcoming?days=14      upcoming hearings / deadlines across cases
+//   GET    /api/cases/config                areas + their fields   (PUT: admins only)
 //   POST   /api/cases                       new case  → { case }
 //   GET    /api/cases/:id                   full case
 //   PATCH  /api/cases/:id                   edit fields / status
@@ -22,6 +23,8 @@
 import { getStore } from "@netlify/blobs";
 import { requireArea, displayName, json } from "../../../lib/auth.mjs";
 import * as C from "../../../lib/cases.mjs";
+import { getConfig, saveConfig, FIELD_TYPES, ROLES } from "../../../lib/case-areas.mjs";
+import { can } from "../../../lib/auth.mjs";
 
 export const config = { path: ["/api/cases", "/api/cases/*"] };
 
@@ -38,13 +41,25 @@ export default async (req) => {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/cases\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
   const m = req.method;
-  const body = async () => (m === "GET" || m === "PUT" ? {} : await req.json().catch(() => ({})));
+  const body = async () => (m === "GET" ? {} : await req.json().catch(() => ({})));
   const caseOr404 = (c) => (c ? json(200, { case: c }) : json(404, { error: "not_found" }));
 
   try {
     if (!parts.length) {
       if (m === "GET") return json(200, { cases: await C.listCases(store, { q: url.searchParams.get("q") || "", status: url.searchParams.get("status") || "" }) });
-      if (m === "POST") return json(201, { case: await C.createCase(store, await body(), by) });
+      if (m === "POST") {
+        const r = await C.createCase(store, await body(), by, await getConfig(store));
+        return r.error ? json(400, r) : json(201, r);
+      }
+      return json(405, { error: "method_not_allowed" });
+    }
+    if (parts[0] === "config") {
+      if (m === "GET") return json(200, { config: await getConfig(store), types: FIELD_TYPES, roles: ROLES, canEdit: can(gate.user, "admin") });
+      if (m === "PUT") {
+        if (!can(gate.user, "admin")) return json(403, { error: "forbidden" });
+        try { return json(200, { config: await saveConfig(store, await body(), by) }); }
+        catch (e) { if (e.message === "no_areas") return json(400, { error: "no_areas" }); throw e; }
+      }
       return json(405, { error: "method_not_allowed" });
     }
     if (parts[0] === "upcoming" && m === "GET") {
@@ -58,7 +73,11 @@ export default async (req) => {
 
     if (!sec) {
       if (m === "GET") return caseOr404(await C.getCase(store, id));
-      if (m === "PATCH") return caseOr404(await C.editCase(store, id, await body(), by) || (await C.getCase(store, id)));
+      if (m === "PATCH") {
+        const r = await C.editCase(store, id, await body(), by, await getConfig(store));
+        if (r.error) return json(400, r);
+        return caseOr404(r.case || (await C.getCase(store, id)));
+      }
       if (m === "DELETE") {
         const b = await body();
         if (String(b.confirm || "").replace(/^0+/, "") !== String(id)) return json(400, { error: "confirm_required" });
