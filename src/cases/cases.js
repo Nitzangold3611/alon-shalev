@@ -256,12 +256,12 @@
       $("#results").innerHTML = '<div class="empty">' + (state.q ? "לא נמצאו תיקים התואמים לחיפוש.<br><span style=\"font-size:14px\">החיפוש עובר על שמות, מספרי תיק, תאריכים, מסמכים, הערות ועדכונים.</span>" : 'עוד אין תיקים. <a href="#/new">פתיחת תיק ראשון</a>') + "</div>";
       return;
     }
-    $("#results").innerHTML = '<table class="cases"><caption class="sr-only">רשימת תיקים</caption><thead><tr><th scope="col">מס\' תיק</th><th scope="col">לקוח ונושא</th><th scope="col">תחום</th><th scope="col">עו"ד</th><th scope="col">סטטוס</th><th scope="col">מועד קרוב</th><th scope="col">עודכן</th></tr></thead><tbody>' +
+    $("#results").innerHTML = '<table class="cases"><caption class="sr-only">רשימת תיקים</caption><thead><tr><th scope="col">מס\' תיק</th><th scope="col">שם התיק / לקוח</th><th scope="col">תחום</th><th scope="col">עו"ד</th><th scope="col">סטטוס</th><th scope="col">מועד קרוב</th><th scope="col">עודכן</th></tr></thead><tbody>' +
       list.map(function (c) {
         var nh = c.nextHearing;
         return '<tr data-id="' + c.id + '">' +
           '<td class="no"><a href="#/case/' + c.id + '">' + hlText(c.no) + "</a></td>" +
-          '<td><div class="client">' + (hlText(c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + hlText(c.title) + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
+          '<td><div class="client">' + (hlText(c.name || c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + (c.name && c.clientName ? hlText(c.clientName) + " · " : "") + hlText(c.title) + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
           '<td data-l="תחום">' + esc(c.area) + "</td>" +
           '<td data-l="עו&quot;ד">' + esc(c.lawyer) + "</td>" +
           '<td class="c-st"><span class="st st-' + c.status + '">' + STATUSES[c.status] + "</span></td>" +
@@ -278,7 +278,7 @@
     var tk = todayKey();
     return '<ul class="up">' + items.slice(0, limit || 999).map(function (h) {
       var today = dayKey(h.date) === tk;
-      return '<li><a href="#/case/' + h.caseId + '"><div class="up-d' + (today ? " today" : "") + '">' + (today ? "היום" : fDay(h.date)) + " · " + fTime(h.date) + '</div><div class="up-t">' + esc(h.title) + '</div><div class="up-d">תיק ' + esc(h.no) + " · " + esc(h.clientName || h.caseTitle) + (h.place ? " · " + esc(h.place) : "") + "</div></a></li>";
+      return '<li><a href="#/case/' + h.caseId + '"><div class="up-d' + (today ? " today" : "") + '">' + (today ? "היום" : fDay(h.date)) + " · " + fTime(h.date) + '</div><div class="up-t">' + esc(h.title) + '</div><div class="up-d">תיק ' + esc(h.no) + " · " + esc(h.caseName || h.clientName || h.caseTitle) + (h.place ? " · " + esc(h.place) : "") + "</div></a></li>";
     }).join("") + "</ul>";
   }
 
@@ -303,8 +303,9 @@
     var lawyers = ["נטלי שלו", "מישל אלון", "אדיר זמר", "שגיא צרויה"];
     return '<form id="cf" novalidate>' +
       '<fieldset><legend>התיק</legend><div class="grid2">' +
-      '<div class="field"><label for="f-title">נושא התיק *</label><input id="f-title" name="title" required value="' + v(c.title) + '" placeholder="לדוגמה: רכישת דירה ברח\' הרצל"></div>' +
+      '<div class="field"><label for="f-name">שם התיק</label><input id="f-name" name="name" value="' + v(c.name) + '" placeholder="לדוגמה: ישראלי – רכישת דירה"></div>' +
       '<div class="field"><label for="f-lawyer">עו"ד אחראי/ת</label><input id="f-lawyer" name="lawyer" list="dl-lawyers" value="' + v(c.lawyer) + '"></div>' +
+      '<div class="field"><label for="f-title">נושא התיק *</label><input id="f-title" name="title" required value="' + v(c.title) + '" placeholder="לדוגמה: רכישת דירה ברח\' הרצל"></div>' +
       '<div class="field"><label for="f-area">תחום</label><input id="f-area" name="matter.area" list="dl-areas" value="' + v(c.matter.area) + '"></div>' +
       '<div class="field"><label for="f-status">סטטוס</label><select id="f-status" name="status">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="f-opened">תאריך פתיחה</label><input id="f-opened" name="openedAt" type="date" value="' + (c.openedAt ? dayKey(c.openedAt) : todayKey()) + '"></div>' +
@@ -349,7 +350,7 @@
     document.title = "תיק חדש | מערכת ניהול תיקים";
     main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" + caseForm());
     var f = $("#cf");
-    $("#f-title").focus();
+    $("#f-name").focus();
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!validate(f)) return;
@@ -379,7 +380,7 @@
   function renderCase(keepFocus) {
     var c = state.current;
     var no = String(c.id).padStart(4, "0");
-    document.title = "תיק " + no + " – " + (c.client.name || c.title) + " | מערכת ניהול תיקים";
+    document.title = "תיק " + no + " – " + (c.name || c.client.name || c.title) + " | מערכת ניהול תיקים";
     var readyDocs = c.docs.filter(function (d) { return d.status === "ready"; });
     var openH = c.hearings.filter(function (h) { return !h.done; });
     var fact = function (l, v, cls) { return v ? "<div><dt>" + l + '</dt><dd class="' + (cls || "") + '">' + v + "</dd></div>" : ""; };
@@ -388,10 +389,10 @@
     var active = document.activeElement && document.activeElement.id;
     main(
       '<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a>" +
-      '<section class="case-top" aria-labelledby="case-h"><div class="case-title"><span class="case-no">תיק ' + no + '</span><h1 id="case-h">' + esc(c.client.name || "ללא לקוח") + (c.title ? ' <span class="muted" style="font-weight:300">· ' + esc(c.title) + "</span>" : "") + "</h1>" +
+      '<section class="case-top" aria-labelledby="case-h"><div class="case-title"><span class="case-no">תיק ' + no + '</span><h1 id="case-h">' + esc(c.name || c.client.name || "ללא לקוח") + (c.title ? ' <span class="muted" style="font-weight:300">· ' + esc(c.title) + "</span>" : "") + "</h1>" +
       '<label class="sr-only" for="cst">סטטוס התיק</label><select id="cst">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<dl class="facts">' +
-      fact("תחום", esc(c.matter.area)) + fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
+      (c.name ? fact("לקוח", esc(c.client.name)) : "") + fact("תחום", esc(c.matter.area)) + fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
       fact("טלפון", tel ? '<a href="tel:' + esc(tel) + '" class="ltr">' + esc(c.client.phone) + "</a>" : "") +
       fact("דוא\"ל", c.client.email ? '<a href="mailto:' + esc(c.client.email) + '" class="ltr">' + esc(c.client.email) + "</a>" : "") +
       fact("ת.ז. / ח.פ.", esc(c.client.idNum), "ltr") + fact("בית משפט", esc(c.matter.court)) + fact("מספר הליך", esc(c.matter.procNum), "ltr") +

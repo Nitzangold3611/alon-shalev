@@ -30,7 +30,7 @@ export default async () => {
     <tr>
       <td style="padding:10px;border-bottom:1px solid #e4e1dc;white-space:nowrap;${dayKey(h.date) === today ? "font-weight:700;" : ""}">${esc(fmt(h.date))}</td>
       <td style="padding:10px;border-bottom:1px solid #e4e1dc"><strong>${esc(h.title)}</strong>${h.place ? `<br><span style="color:#666">${esc(h.place)}</span>` : ""}</td>
-      <td style="padding:10px;border-bottom:1px solid #e4e1dc"><a href="${base}/#/case/${h.caseId}" style="color:#0b4fa0">תיק ${esc(h.no)}</a><br>${esc(h.clientName || h.caseTitle)}${h.lawyer ? `<br><span style="color:#666">${esc(h.lawyer)}</span>` : ""}</td>
+      <td style="padding:10px;border-bottom:1px solid #e4e1dc"><a href="${base}/#/case/${h.caseId}" style="color:#0b4fa0">תיק ${esc(h.no)}</a><br>${esc(h.caseName || h.clientName || h.caseTitle)}${h.lawyer ? `<br><span style="color:#666">${esc(h.lawyer)}</span>` : ""}</td>
     </tr>`).join("");
   const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;color:#111;max-width:720px">
     <h2 style="font-weight:500">מועדים קרובים – מערכת התיקים</h2>
