@@ -301,6 +301,7 @@
   // ---------- case form (new + edit) ----------
   function caseForm(c) {
     c = c || { client: {}, matter: {}, status: "open" };
+    var P = parties(c);
     var v = function (x) { return esc(x || ""); };
     var lawyers = ["נטלי שלו", "מישל אלון", "אדיר זמר", "שגיא צרויה"];
     return '<form id="cf" novalidate>' +
@@ -320,24 +321,69 @@
       '<div class="field"><label for="f-cphone">טלפון</label><input id="f-cphone" name="client.phone" type="tel" dir="ltr" value="' + v(c.client.phone) + '"></div>' +
       '<div class="field"><label for="f-cemail">דוא"ל</label><input id="f-cemail" name="client.email" type="email" dir="ltr" value="' + v(c.client.email) + '"></div>' +
       "</div>" +
-      '<div class="field"><label for="f-caddr">כתובת</label><input id="f-caddr" name="client.address" value="' + v(c.client.address) + '"></div></fieldset>' +
+      '<div class="field"><label for="f-caddr">כתובת</label><input id="f-caddr" name="client.address" value="' + v(c.client.address) + '"></div>' +
+      '<h3 class="sub-h">לקוחות נוספים בתיק</h3>' + repBlock("extraClients", P.extraClients) + "</fieldset>" +
       '<fieldset><legend>פרטי ההליך</legend><div class="grid2">' +
       '<div class="field"><label for="f-court">בית משפט / ערכאה</label><input id="f-court" name="matter.court" value="' + v(c.matter.court) + '" placeholder="לדוגמה: שלום חיפה"></div>' +
       '<div class="field"><label for="f-proc">מספר הליך</label><input id="f-proc" name="matter.procNum" dir="ltr" value="' + v(c.matter.procNum) + '" placeholder="12345-01-26"></div>' +
-      '<div class="field"><label for="f-opp">צד שכנגד</label><input id="f-opp" name="matter.opponent" value="' + v(c.matter.opponent) + '"></div>' +
-      '<div class="field"><label for="f-opplaw">ב"כ הצד שכנגד</label><input id="f-opplaw" name="matter.opponentLawyer" value="' + v(c.matter.opponentLawyer) + '"></div>' +
       "</div></fieldset>" +
+      '<fieldset><legend>הצד השני</legend>' +
+      '<h3 class="sub-h" style="margin-top:0;padding-top:0;border-top:0">עו"ד המייצג את הצד השני</h3><div class="grid3">' +
+      '<div class="field"><label for="f-ol-name">שם עו"ד</label><input id="f-ol-name" name="oppLawyer.name" value="' + v(P.oppLawyer.name) + '"></div>' +
+      '<div class="field"><label for="f-ol-phone">טלפון</label><input id="f-ol-phone" name="oppLawyer.phone" type="tel" dir="ltr" value="' + v(P.oppLawyer.phone) + '"></div>' +
+      '<div class="field"><label for="f-ol-email">דוא"ל</label><input id="f-ol-email" name="oppLawyer.email" type="email" dir="ltr" value="' + v(P.oppLawyer.email) + '"></div></div>' +
+      '<h3 class="sub-h">פרטי הצד השני</h3>' + repBlock("opponents", P.opponents, 1) + "</fieldset>" +
       '<datalist id="dl-areas">' + AREAS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join("") + "</datalist>" +
       '<datalist id="dl-lawyers">' + lawyers.map(function (a) { return '<option value="' + esc(a) + '">'; }).join("") + "</datalist>" +
       '<div class="page-head"><button class="btn btn-dark" type="submit">' + (c.id ? "שמירת שינויים" : "פתיחת התיק") + '</button><a class="btn" href="' + (c.id ? "#/case/" + c.id : "#/") + '">ביטול</a></div>' +
       "</form>";
   }
+  // ---- repeatable rows (extra clients, other-side parties) ----
+  var LISTS = {
+    extraClients: { title: "לקוח נוסף", add: "+ הוספת לקוח", fields: [["name", "שם", ""], ["idNum", "ת.ז. / ח.פ.", "ltr"], ["phone", "טלפון", "ltr"]] },
+    opponents: { title: "צד", add: "+ הוספת צד", fields: [["name", "שם", ""], ["idNum", "ת.ז. / ח.פ.", "ltr"]] },
+  };
+  var rowSeq = 0;
+  function rowHtml(list, item) {
+    var L = LISTS[list], n = ++rowSeq;
+    return '<div class="rep-row" data-list="' + list + '" role="group" aria-label="' + L.title + '">' + L.fields.map(function (f) {
+      return '<div class="field"><label for="r' + n + f[0] + '">' + f[1] + '</label><input id="r' + n + f[0] + '" data-k="' + f[0] + '"' + (f[2] ? ' dir="ltr"' : "") + (f[0] === "phone" ? ' type="tel"' : "") + ' value="' + esc((item || {})[f[0]] || "") + '"></div>';
+    }).join("") + '<button class="iconbtn rep-del" type="button" aria-label="הסרת ' + L.title + '" title="הסרה">' + icon("x", 18) + "</button></div>";
+  }
+  function repBlock(list, items, minRows) {
+    items = (items || []).slice();
+    while (items.length < (minRows || 0)) items.push({});
+    return '<div class="rep" data-rep="' + list + '">' + items.map(function (it) { return rowHtml(list, it); }).join("") + "</div>" +
+      '<button class="btn btn-sm rep-add" type="button" data-add="' + list + '">' + LISTS[list].add + "</button>";
+  }
+  function parties(c) { // same as withParties() on the server – older cases kept the other side as text
+    var opp = (c.opponents && c.opponents.length) ? c.opponents : (c.matter && c.matter.opponent ? [{ name: c.matter.opponent, idNum: "" }] : []);
+    var law = c.oppLawyer || { name: "", phone: "", email: "" };
+    if (!law.name && c.matter && c.matter.opponentLawyer) law = { name: c.matter.opponentLawyer, phone: law.phone || "", email: law.email || "" };
+    return { extraClients: c.extraClients || [], opponents: opp, oppLawyer: law };
+  }
+
   function bindForm(form) {
+    form.addEventListener("click", function (e) {
+      var add = e.target.closest("[data-add]");
+      if (add) {
+        var box = $('[data-rep="' + add.dataset.add + '"]', form);
+        box.insertAdjacentHTML("beforeend", rowHtml(add.dataset.add));
+        $(".rep-row:last-child input", box).focus();
+      }
+      var del = e.target.closest(".rep-del");
+      if (del) { var row = del.closest(".rep-row"), next = row.nextElementSibling || row.previousElementSibling; row.remove(); (next ? $("input", next) : $('[data-add]', form)).focus(); }
+    });
     var sel = $("#f-rep", form), w = $("#f-rep-o-w", form);
     if (sel) sel.addEventListener("change", function () { w.hidden = sel.value !== "other"; if (!w.hidden) $("#f-rep-o", form).focus(); });
   }
   function readForm(form) {
-    var out = { client: {}, matter: {} };
+    var out = { client: {}, matter: {}, oppLawyer: {} };
+    Object.keys(LISTS).forEach(function (list) {
+      out[list] = $$('.rep-row[data-list="' + list + '"]', form).map(function (row) {
+        var o = {}; $$("input[data-k]", row).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o;
+      }).filter(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); });
+    });
     $$("[name]", form).forEach(function (el) {
       var n = el.name.split(".");
       if (n.length === 2) out[n[0]][n[1]] = el.value.trim(); else out[n[0]] = el.value.trim();
@@ -404,7 +450,7 @@
       fact("טלפון", tel ? '<a href="tel:' + esc(tel) + '" class="ltr">' + esc(c.client.phone) + "</a>" : "") +
       fact("דוא\"ל", c.client.email ? '<a href="mailto:' + esc(c.client.email) + '" class="ltr">' + esc(c.client.email) + "</a>" : "") +
       fact("ת.ז. / ח.פ.", esc(c.client.idNum), "ltr") + fact("בית משפט", esc(c.matter.court)) + fact("מספר הליך", esc(c.matter.procNum), "ltr") +
-      fact("צד שכנגד", esc(c.matter.opponent)) + fact("נפתח", fDate(c.openedAt)) +
+      partyFacts(c) + fact("נפתח", fDate(c.openedAt)) +
       (openH[0] ? fact("מועד קרוב", '<span class="due' + (isSoon(nextOpen(c).date) ? " soon" : "") + '">' + fDate(nextOpen(c).date) + " · " + esc(nextOpen(c).title) + "</span>") : "") +
       "</dl></section>" +
       '<div class="tabs" role="tablist" aria-label="חלקי התיק">' + tabs.map(function (t) { return '<button role="tab" id="tab-' + t[0] + '" aria-controls="panel" aria-selected="' + (state.tab === t[0]) + '" tabindex="' + (state.tab === t[0] ? 0 : -1) + '" data-tab="' + t[0] + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + "</span>" : "") + "</button>"; }).join("") + "</div>" +
@@ -423,6 +469,15 @@
     });
     ({ timeline: renderTimeline, docs: renderDocs, hearings: renderHearings, details: renderDetails })[state.tab](c);
     if (keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
+  }
+  function partyFacts(c) {
+    var P = parties(c);
+    var tel = function (p) { var t = (p || "").replace(/[^\d+]/g, ""); return t ? ' · <a href="tel:' + esc(t) + '" class="ltr">' + esc(p) + "</a>" : ""; };
+    var person = function (x) { return esc(x.name || "—") + (x.idNum ? ' <span class="muted ltr">(' + esc(x.idNum) + ")</span>" : "") + tel(x.phone); };
+    var dd = function (l, html) { return html ? "<div><dt>" + l + "</dt><dd>" + html + "</dd></div>" : ""; };
+    return dd("לקוחות נוספים", P.extraClients.map(person).join("<br>")) +
+      dd("הצד השני", P.opponents.map(person).join("<br>")) +
+      dd("ב\"כ הצד השני", P.oppLawyer.name || P.oppLawyer.phone || P.oppLawyer.email ? esc(P.oppLawyer.name) + tel(P.oppLawyer.phone) + (P.oppLawyer.email ? '<br><a href="mailto:' + esc(P.oppLawyer.email) + '" class="ltr">' + esc(P.oppLawyer.email) + "</a>" : "") : "");
   }
   function nextOpen(c) { return c.hearings.filter(function (h) { return !h.done; }).sort(function (a, b) { return a.date.localeCompare(b.date); }).filter(function (h) { return new Date(h.date).getTime() > Date.now() - 12 * 3600e3; })[0] || c.hearings.filter(function (h) { return !h.done; })[0]; }
 
