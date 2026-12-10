@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>מערכת ניהול תיקים | אלון שלו ושות'</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cases/cases.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#main">דילוג לתוכן</a>
+  <div id="loading" class="loading"><img src="/assets/brand/logo-mono.svg" alt="טוען…"></div>
+
+  <!-- Login (same accounts as the site admin) -->
+  <div id="login" class="login" hidden>
+    <div class="login-side" aria-hidden="true"><img src="/assets/brand/logo-full-white.svg" alt=""></div>
+    <main class="login-main">
+      <div class="login-box">
+        <img class="login-mono" src="/assets/brand/logo-mono.svg" alt="אלון שלו ושות'">
+        <h1 id="l-title">מערכת ניהול תיקים</h1>
+        <p class="login-sub" id="l-sub">כניסה עם פרטי ההתחברות של אזור הניהול</p>
+        <div class="login-msg" id="l-msg" role="alert"></div>
+        <form id="l-form" novalidate>
+          <div class="field" id="l-email-f"><label for="l-email">דוא"ל</label><input id="l-email" type="email" dir="ltr" autocomplete="username" required></div>
+          <div class="field" id="l-pass-f"><label for="l-pass" id="l-pass-label">סיסמה</label><input id="l-pass" type="password" dir="ltr" autocomplete="current-password" required></div>
+          <div class="field" id="l-pass2-f" hidden><label for="l-pass2">אימות סיסמה</label><input id="l-pass2" type="password" dir="ltr" autocomplete="new-password"></div>
+          <button class="btn btn-dark btn-block" id="l-submit" type="submit">כניסה</button>
+        </form>
+        <button class="linkbtn" id="l-switch" type="button">שכחתי סיסמה</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="top">
+      <a class="brand" href="#/"><img src="/assets/brand/logo-mono-white.svg" alt=""><span>מערכת ניהול תיקים</span></a>
+      <nav class="top-nav" aria-label="ראשי">
+        <a href="#/" data-nav="list">תיקים</a>
+        <a href="#/upcoming" data-nav="upcoming">מועדים קרובים</a>
+      </nav>
+      <div class="top-user"><span id="me"></span><button class="btn btn-ghost-w" id="logout" type="button">יציאה</button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <dialog id="dlg" class="dlg" aria-labelledby="dlg-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      var m = location.hash.match(/(invite|recovery)_token=([^&]+)/);
+      window.__asToken = m ? { type: m[1], token: decodeURIComponent(m[2]) } : null;
+      if (m) history.replaceState(null, "", location.pathname);
+    })();
+  </script>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="/cases/cases.js?v=1"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
 // Request:  POST { to: "en" | "ru", items: { key: string | array | object } }
 //           header Authorization: Bearer <Netlify Identity JWT>
 // Response: { items: { same keys, translated } }  or  { error }
+import { currentUser, can } from "../../../lib/auth.mjs";
 
 const MODEL = (process.env.TRANSLATE_MODEL || "claude-haiku-5-5").trim();
 const FALLBACK_MODEL = "claude-sonnet-5-5";
@@ -39,15 +40,8 @@ const json = (status, body) =>
 
 // The caller must be a logged-in admin user of this site
 async function isAdmin(req) {
-  const auth = req.headers.get("authorization") || "";
-  if (!/^Bearer\s+\S+/.test(auth)) return false;
-  try {
-    const origin = new URL(req.url).origin;
-    const res = await fetch(origin + "/.netlify/identity/user", { headers: { authorization: auth } });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  const user = await currentUser(req);
+  return !!user && can(user, "content");
 }
 
 const system = (lang) => `You translate the website of an Israeli law office from Hebrew to ${LANGS[lang].name}.

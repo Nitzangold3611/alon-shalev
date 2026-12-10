@@ -291,7 +291,18 @@
           .then(function (u) { recoveredUser = u; showLogin("recovery"); })
           .catch(function (err) { showLogin("forgot"); msg(heError(err)); });
       }
-      if (user) return loadCMS();
+      if (user) {
+        /* Users limited to other areas (inquiries / cases) go straight there */
+        var r = ((user.app_metadata && user.app_metadata.roles) || []).filter(function (x) { return /^(admin|content|leads|cases)$/.test(x); });
+        var can = function (a) { return !r.length || r.indexOf("admin") > -1 || r.indexOf(a) > -1; };
+        if (!can("content")) {
+          if (can("leads")) return location.replace("/admin/leads/");
+          if (can("cases")) return location.replace("/cases/");
+          showLogin("login");
+          return msg("לחשבון הזה אין הרשאה לאזור הניהול. פנו למנהל/ת האתר.");
+        }
+        return loadCMS();
+      }
       showLogin("login");
       try { var pm = sessionStorage.getItem("as-login-msg"); if (pm) { msg(pm); sessionStorage.removeItem("as-login-msg"); } } catch (e) {}
     }

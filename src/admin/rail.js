@@ -5,18 +5,20 @@
   var inCMS = location.pathname.replace(/\/+$/, "/") === "/admin/";
   var base = inCMS ? "" : "/admin/";
   var ITEMS = [
-    { id: "leads", href: "/admin/leads/", label: "פניות מהאתר", icon: "📥" },
-    { sep: "תוכן האתר" },
-    { id: "blog", href: base + "#/collections/blog", label: "מאמרים (בלוג)", icon: "📰" },
-    { id: "practice", href: base + "#/collections/practice", label: "תחומי התמחות וסליידר", icon: "⚖️" },
-    { id: "team", href: base + "#/collections/team", label: "צוות המשרד", icon: "👥" },
-    { id: "testimonials", href: base + "#/collections/testimonials", label: "ממליצים", icon: "💬" },
-    { id: "ask", href: "#", label: "קישור לבקשת המלצה", icon: "🔗", ask: true },
-    { id: "press", href: base + "#/collections/press", label: "מהתקשורת", icon: "🗞️" },
-    { id: "settings", href: base + "#/collections/settings", label: "הגדרות ועמוד הבית", icon: "⚙️" },
-    { id: "pages", href: base + "#/collections/pages", label: "עמודים משפטיים", icon: "📄" },
-    { id: "media", href: inCMS ? "#" : "/admin/", label: "תמונות וקבצים", icon: "🖼️", media: true },
+    { id: "leads", href: "/admin/leads/", label: "פניות מהאתר", icon: "📥", area: "leads" },
+    { id: "cases", href: "/cases/", label: "מערכת ניהול תיקים", icon: "🗂️", area: "cases" },
+    { sep: "תוכן האתר", area: "content" },
+    { id: "blog", href: base + "#/collections/blog", label: "מאמרים (בלוג)", icon: "📰", area: "content" },
+    { id: "practice", href: base + "#/collections/practice", label: "תחומי התמחות וסליידר", icon: "⚖️", area: "content" },
+    { id: "team", href: base + "#/collections/team", label: "צוות המשרד", icon: "👥", area: "content" },
+    { id: "testimonials", href: base + "#/collections/testimonials", label: "ממליצים", icon: "💬", area: "content" },
+    { id: "ask", href: "#", label: "קישור לבקשת המלצה", icon: "🔗", ask: true, area: "content" },
+    { id: "press", href: base + "#/collections/press", label: "מהתקשורת", icon: "🗞️", area: "content" },
+    { id: "settings", href: base + "#/collections/settings", label: "הגדרות ועמוד הבית", icon: "⚙️", area: "content" },
+    { id: "pages", href: base + "#/collections/pages", label: "עמודים משפטיים", icon: "📄", area: "content" },
+    { id: "media", href: inCMS ? "#" : "/admin/", label: "תמונות וקבצים", icon: "🖼️", media: true, area: "content" },
     { sep: "" },
+    { id: "users", href: "/admin/users/", label: "משתמשים והרשאות", icon: "🔐", area: "admin" },
     { id: "site", href: "/", label: "צפייה באתר", icon: "🌐", ext: true },
   ];
 
@@ -53,8 +55,9 @@
     '<a class="as-rail-logo" href="' + (inCMS ? "#/" : "/admin/") + '" aria-label="ראשי – ניהול האתר"><img src="/assets/brand/logo-full-white.svg" alt=""></a>' +
     '<form role="search"><label class="sr" for="as-rail-q">חיפוש בתוכן</label><input id="as-rail-q" type="search" placeholder="חיפוש בתוכן…"></form>' +
     "<nav><ul>" + ITEMS.map(function (it) {
-      if (it.sep != null) return '<li class="sep">' + it.sep + "</li>";
-      return '<li><a data-id="' + it.id + '" href="' + it.href + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + '><span class="ic" aria-hidden="true">' + it.icon + "</span><span>" + it.label + "</span>" + (it.ext ? '<span class="sr"> (נפתח בלשונית חדשה)</span>' : "") + "</a></li>";
+      var ar = it.area ? ' data-area="' + it.area + '"' : "";
+      if (it.sep != null) return '<li class="sep"' + ar + ">" + it.sep + "</li>";
+      return '<li' + ar + '><a data-id="' + it.id + '" href="' + it.href + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + '><span class="ic" aria-hidden="true">' + it.icon + "</span><span>" + it.label + "</span>" + (it.ext ? '<span class="sr"> (נפתח בלשונית חדשה)</span>' : "") + "</a></li>";
     }).join("") + "</ul></nav>";
 
   var toggle = document.createElement("button");
@@ -105,6 +108,7 @@
   function markActive() {
     var id = "";
     if (/^\/admin\/leads\/?/.test(location.pathname)) id = "leads";
+    else if (/^\/admin\/users\/?/.test(location.pathname)) id = "users";
     else {
       var m = /^#\/collections\/([^/?]*)/.exec(location.hash);
       if (m) id = m[1];
@@ -123,15 +127,29 @@
     b.innerHTML = n + '<span class="sr"> ' + (id === "testimonials" ? "ממתינות לאישור" : "חדשות") + "</span>";
   }
 
+  /* Show only the areas this user may use (roles from Netlify Identity; no roles = everything).
+     The server enforces the same rules – this only tidies the menu. */
+  function roles() {
+    var u = window.netlifyIdentity && netlifyIdentity.currentUser();
+    var r = (u && u.app_metadata && u.app_metadata.roles) || [];
+    return r.filter(function (x) { return /^(admin|content|leads|cases)$/.test(x); });
+  }
+  function can(area) { var r = roles(); return !r.length || r.indexOf("admin") > -1 || r.indexOf(area) > -1; }
+  function applyRoles() {
+    rail.querySelectorAll("[data-area]").forEach(function (li) { li.hidden = !can(li.dataset.area); });
+  }
+
   function mount() {
     if (document.getElementById("as-rail")) return;
     document.body.appendChild(rail);
     document.body.appendChild(toggle);
     document.documentElement.classList.add("has-as-rail");
     markActive();
+    applyRoles();
+    if (window.netlifyIdentity && netlifyIdentity.on) { netlifyIdentity.on("init", applyRoles); netlifyIdentity.on("login", applyRoles); }
   }
   window.addEventListener("hashchange", markActive);
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
 
-  window.AsRail = { setBadge: setBadge, refresh: markActive };
+  window.AsRail = { setBadge: setBadge, refresh: markActive, can: can };
 })();

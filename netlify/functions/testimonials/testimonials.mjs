@@ -7,6 +7,7 @@
 import { getStore } from "@netlify/blobs";
 import { toPendingTestimonial, sendEmail, testimonialEmail } from "../../../lib/leads.mjs";
 import site from "../../../src/_data/site.json" with { type: "json" };
+import { currentUser, can } from "../../../lib/auth.mjs";
 
 const env = (k) => (process.env[k] || "").trim();
 const json = (status, body) =>
@@ -22,12 +23,8 @@ function limited(ip, max = 5, windowMs = 60 * 60 * 1000) {
 }
 
 async function isAdmin(req) {
-  const auth = req.headers.get("authorization") || "";
-  if (!/^Bearer\s+\S+/.test(auth)) return false;
-  try {
-    const res = await fetch(new URL(req.url).origin + "/.netlify/identity/user", { headers: { authorization: auth } });
-    return res.ok;
-  } catch { return false; }
+  const user = await currentUser(req);
+  return !!user && can(user, "content");
 }
 
 export default async (req, context) => {

@@ -1,3 +1,8 @@
+# Case management system on its own subdomain (same Netlify site → same logins)
+https://cases.as-lawoffice.co.il/  /cases/  200!
+# User management (classic function – gets the Identity admin token)
+/api/users  /.netlify/functions/users  200
+
 # Old Wix URLs -> new pages
 /%D7%93%D7%99%D7%A0%D7%99-%D7%9E%D7%A7%D7%A8%D7%A7%D7%A2%D7%99%D7%9F-%D7%A0%D7%93%D7%9C%D7%9F  /practice/real-estate/  301
 /דיני-מקרקעין-נדלן  /practice/real-estate/  301

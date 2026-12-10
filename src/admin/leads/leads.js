@@ -34,7 +34,8 @@
   }
   function fail(e) {
     var st = $("state"); st.hidden = false; $("app").hidden = true;
-    if (e.message === "login") st.innerHTML = 'צריך להתחבר כדי לראות את הפניות. <a href="/admin/">כניסה לאזור הניהול</a>, ואחרי הכניסה לחצו על "פניות" בתפריט.';
+    if (e.message === "forbidden") st.textContent = "אין לך הרשאה לצפות בפניות. פנו למנהל/ת האתר.";
+    else if (e.message === "login") st.innerHTML = 'צריך להתחבר כדי לראות את הפניות. <a href="/admin/">כניסה לאזור הניהול</a>, ואחרי הכניסה לחצו על "פניות" בתפריט.';
     else st.textContent = "לא הצלחתי לטעון את הפניות (" + e.message + "). נסו לרענן.";
   }
 
