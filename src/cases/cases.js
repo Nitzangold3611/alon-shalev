@@ -5,6 +5,8 @@
 
   // ---------- constants ----------
   var STATUSES = { open: "פתוח", pending: "ממתין", closed: "סגור" };
+  var REPRESENT = { seller: "מוכר", buyer: "רוכש", both: "מוכר+רוכש", rent: "שכירות", other: "אחר" };
+  var repLabel = function (c) { return c.represent === "other" && c.representOther ? c.representOther : REPRESENT[c.represent] || ""; };
   var AREAS = ["דיני מקרקעין (נדל\"ן)", "התחדשות עירונית", "ליטיגציה", "הוצאה לפועל", "צוואות, ירושות וייפוי כוח מתמשך", "פירוק ורישום חברות", "דיני עבודה", "גישור"];
   var CATEGORIES = ["כתב תביעה", "כתב הגנה", "בקשה", "החלטה / פסק דין", "פרוטוקול", "הסכם", "ייפוי כוח", "התכתבות", "אסמכתא / קבלה", "אחר"];
   var CHUNK = 4 * 1024 * 1024, MAX_FILE = 20 * 1024 * 1024;
@@ -256,12 +258,12 @@
       $("#results").innerHTML = '<div class="empty">' + (state.q ? "לא נמצאו תיקים התואמים לחיפוש.<br><span style=\"font-size:14px\">החיפוש עובר על שמות, מספרי תיק, תאריכים, מסמכים, הערות ועדכונים.</span>" : 'עוד אין תיקים. <a href="#/new">פתיחת תיק ראשון</a>') + "</div>";
       return;
     }
-    $("#results").innerHTML = '<table class="cases"><caption class="sr-only">רשימת תיקים</caption><thead><tr><th scope="col">מס\' תיק</th><th scope="col">שם התיק / לקוח</th><th scope="col">תחום</th><th scope="col">עו"ד</th><th scope="col">סטטוס</th><th scope="col">מועד קרוב</th><th scope="col">עודכן</th></tr></thead><tbody>' +
+    $("#results").innerHTML = '<table class="cases"><caption class="sr-only">רשימת תיקים</caption><thead><tr><th scope="col">מס\' תיק</th><th scope="col">שם התיק</th><th scope="col">תחום</th><th scope="col">עו"ד</th><th scope="col">סטטוס</th><th scope="col">מועד קרוב</th><th scope="col">עודכן</th></tr></thead><tbody>' +
       list.map(function (c) {
         var nh = c.nextHearing;
         return '<tr data-id="' + c.id + '">' +
           '<td class="no"><a href="#/case/' + c.id + '">' + hlText(c.no) + "</a></td>" +
-          '<td><div class="client">' + (hlText(c.name || c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + (c.name && c.clientName ? hlText(c.clientName) + " · " : "") + hlText(c.title) + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
+          '<td><div class="client">' + (hlText(c.name || c.clientName) || '<span class="muted">ללא לקוח</span>') + '</div><div class="sub">' + [c.name && c.clientName ? hlText(c.clientName) : "", c.represent ? "מייצגים: " + hlText(c.represent) : "", hlText(c.title)].filter(Boolean).join(" · ") + (c.procNum ? ' · <span class="ltr">' + hlText(c.procNum) + "</span>" : "") + "</div></td>" +
           '<td data-l="תחום">' + esc(c.area) + "</td>" +
           '<td data-l="עו&quot;ד">' + esc(c.lawyer) + "</td>" +
           '<td class="c-st"><span class="st st-' + c.status + '">' + STATUSES[c.status] + "</span></td>" +
@@ -303,9 +305,10 @@
     var lawyers = ["נטלי שלו", "מישל אלון", "אדיר זמר", "שגיא צרויה"];
     return '<form id="cf" novalidate>' +
       '<fieldset><legend>התיק</legend><div class="grid2">' +
-      '<div class="field"><label for="f-name">שם התיק</label><input id="f-name" name="name" value="' + v(c.name) + '" placeholder="לדוגמה: ישראלי – רכישת דירה"></div>' +
+      '<div class="field"><label for="f-name">שם התיק *</label><input id="f-name" name="name" required value="' + v(c.name) + '" placeholder="לדוגמה: ישראלי – רכישת דירה"></div>' +
       '<div class="field"><label for="f-lawyer">עו"ד אחראי/ת</label><input id="f-lawyer" name="lawyer" list="dl-lawyers" value="' + v(c.lawyer) + '"></div>' +
-      '<div class="field"><label for="f-title">נושא התיק *</label><input id="f-title" name="title" required value="' + v(c.title) + '" placeholder="לדוגמה: רכישת דירה ברח\' הרצל"></div>' +
+      '<div class="field"><label for="f-rep">את מי מייצגים *</label><select id="f-rep" name="represent" required><option value="">בחירה…</option>' + Object.keys(REPRESENT).map(function (k) { return '<option value="' + k + '"' + (c.represent === k ? " selected" : "") + ">" + REPRESENT[k] + "</option>"; }).join("") + "</select>" +
+      '<div id="f-rep-o-w" style="margin-top:8px"' + (c.represent === "other" ? "" : " hidden") + '><label class="sr-only" for="f-rep-o">פירוט – את מי מייצגים</label><input id="f-rep-o" name="representOther" value="' + v(c.representOther) + '" placeholder="פירוט (לדוגמה: יורשים, חברה, בעלי דירות)"></div></div>' +
       '<div class="field"><label for="f-area">תחום</label><input id="f-area" name="matter.area" list="dl-areas" value="' + v(c.matter.area) + '"></div>' +
       '<div class="field"><label for="f-status">סטטוס</label><select id="f-status" name="status">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="f-opened">תאריך פתיחה</label><input id="f-opened" name="openedAt" type="date" value="' + (c.openedAt ? dayKey(c.openedAt) : todayKey()) + '"></div>' +
@@ -329,6 +332,10 @@
       '<div class="page-head"><button class="btn btn-dark" type="submit">' + (c.id ? "שמירת שינויים" : "פתיחת התיק") + '</button><a class="btn" href="' + (c.id ? "#/case/" + c.id : "#/") + '">ביטול</a></div>' +
       "</form>";
   }
+  function bindForm(form) {
+    var sel = $("#f-rep", form), w = $("#f-rep-o-w", form);
+    if (sel) sel.addEventListener("change", function () { w.hidden = sel.value !== "other"; if (!w.hidden) $("#f-rep-o", form).focus(); });
+  }
   function readForm(form) {
     var out = { client: {}, matter: {} };
     $$("[name]", form).forEach(function (el) {
@@ -350,6 +357,7 @@
     document.title = "תיק חדש | מערכת ניהול תיקים";
     main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" + caseForm());
     var f = $("#cf");
+    bindForm(f);
     $("#f-name").focus();
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -392,7 +400,7 @@
       '<section class="case-top" aria-labelledby="case-h"><div class="case-title"><span class="case-no">תיק ' + no + '</span><h1 id="case-h">' + esc(c.name || c.client.name || "ללא לקוח") + (c.title ? ' <span class="muted" style="font-weight:300">· ' + esc(c.title) + "</span>" : "") + "</h1>" +
       '<label class="sr-only" for="cst">סטטוס התיק</label><select id="cst">' + Object.keys(STATUSES).map(function (k) { return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + STATUSES[k] + "</option>"; }).join("") + "</select></div>" +
       '<dl class="facts">' +
-      (c.name ? fact("לקוח", esc(c.client.name)) : "") + fact("תחום", esc(c.matter.area)) + fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
+      (c.name ? fact("לקוח", esc(c.client.name)) : "") + fact("את מי מייצגים", esc(repLabel(c))) + fact("תחום", esc(c.matter.area)) + fact("עו\"ד אחראי/ת", esc(c.lawyer)) +
       fact("טלפון", tel ? '<a href="tel:' + esc(tel) + '" class="ltr">' + esc(c.client.phone) + "</a>" : "") +
       fact("דוא\"ל", c.client.email ? '<a href="mailto:' + esc(c.client.email) + '" class="ltr">' + esc(c.client.email) + "</a>" : "") +
       fact("ת.ז. / ח.פ.", esc(c.client.idNum), "ltr") + fact("בית משפט", esc(c.matter.court)) + fact("מספר הליך", esc(c.matter.procNum), "ltr") +
@@ -635,6 +643,7 @@
       '<div class="danger-zone"><h3>מחיקת התיק</h3><p style="margin:0 0 10px">המחיקה כוללת את כל המסמכים, ההערות וההשתלשלות, ולא ניתן לשחזר אותה. לסגירת תיק שהטיפול בו הסתיים – שנו את הסטטוס ל"סגור".</p>' +
       '<button class="btn btn-danger" type="button" id="del-case">מחיקת תיק ' + no + "</button></div>";
     var f = $("#cf");
+    bindForm(f);
     $("a.btn", f).addEventListener("click", function (e) { e.preventDefault(); state.tab = "timeline"; renderCase(); });
     f.addEventListener("submit", function (e) {
       e.preventDefault(); if (!validate(f)) return;
