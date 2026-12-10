@@ -59,3 +59,18 @@ npx decap-server        # בחלון נוסף – לעבודה עם /admin מק�
 3. Identity → Services → **Enable Git Gateway**
 4. Identity → **Invite users** – הזמנת צוות המשרד במייל
 5. הכניסה לניהול: `/admin`
+
+## מערכת ניהול תיקים (cases.as-lawoffice.co.il)
+
+- האפליקציה: `src/cases/` (נטען מ-`/cases/`; תת-הדומיין מפנה לשם ב-`_redirects`). אותו אתר Netlify ← אותם משתמשים וסיסמאות.
+- API: `netlify/functions/cases` (`/api/cases/...`), לוגיקה ב-`lib/cases.mjs`. הנתונים ב-Netlify Blobs: `cases` (תיקים + אינדקס חיפוש), `case-files` (קבצים במקטעים של 4MB, עד 20MB לקובץ).
+- לכל תיק מספר רץ (0001, 0002…), פרטי לקוח והליך, מסמכים עם הערות לכל מסמך, דיונים ומועדים, וציר זמן ("השתלשלות") שנרשם אוטומטית + עדכונים ידניים.
+- חיפוש: כל מילה – שם, מספר תיק, טלפון, ת.ז., תאריך (5.12.2026 / 05/12/26 / 2026-12-05), שמות מסמכים, הערות ועדכונים.
+- מייל יומי (א'–ו' ~07:30) עם מועדים קרובים: `netlify/functions/cases-reminders` → `CASES_NOTIFY_TO` / `NOTIFY_TO` / מייל המשרד.
+
+## משתמשים והרשאות (/admin/users/)
+
+- תפקידים ב-Netlify Identity (`app_metadata.roles`): `admin` (הכל + ניהול משתמשים), `content` (תוכן האתר), `leads` (פניות), `cases` (מערכת התיקים). נאכף בשרת (`lib/auth.mjs`).
+- משתמש בלי תפקידים = חשבון ותיק עם גישה מלאה, עד שמנהל/ת מגדיר/ה לו אזורים.
+- `netlify/functions/users` היא פונקציה "קלאסית" (`handler`) כי רק כך Netlify נותנת טוקן ניהול של Identity. נגישה ב-`/api/users`.
+- לנעילה מלאה של ניהול התוכן (Decap): Netlify → Identity → Services → Git Gateway → Roles = `admin, content` (רק אחרי שלכל המשתמשים הוגדרו תפקידים).

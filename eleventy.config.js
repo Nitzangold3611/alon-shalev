@@ -1,6 +1,7 @@
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets");
   eleventyConfig.addPassthroughCopy("src/admin");
+  eleventyConfig.addPassthroughCopy("src/cases");
   eleventyConfig.addPassthroughCopy("src/favicon.svg");
   eleventyConfig.addPassthroughCopy("src/apple-touch-icon.png");
   eleventyConfig.addPassthroughCopy("src/_redirects");
@@ -8,6 +9,7 @@ export default function (eleventyConfig) {
 
   // Decap CMS writes YAML configs; don't treat admin as templates
   eleventyConfig.ignores.add("src/admin/**");
+  eleventyConfig.ignores.add("src/cases/**");
 
   eleventyConfig.addGlobalData("year", new Date().getFullYear());
   // Cache-busting: changes on every build so browsers fetch fresh CSS/JS after each deploy

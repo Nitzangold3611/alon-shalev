@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>משתמשים והרשאות · אלון שלו ושות'</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --ink:#111; --muted:#666; --line:#e4e1dc; --paper:#f6f4f1; --blue:#0b4fa0; --new:#b3261e; --open:#9a6700; --done:#1d6b36; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+    a { color: var(--blue); }
+    html.has-as-rail body { padding-right: var(--as-rail, 250px); }
+    .top { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 16px; padding: 12px 24px; position: sticky; top: 0; z-index: 5; }
+    .top img { height: 34px; }
+    .top h1 { font-size: 19px; margin: 0; font-weight: 600; flex: 1; }
+    .top a { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.5); padding: 7px 14px; font-size: 14px; }
+    .top a:hover { background: rgba(255,255,255,.12); }
+    main { max-width: 1050px; margin: 0 auto; padding: 22px 20px 60px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 0; border: 1px solid var(--ink); }
+    .tabs button { border: 0; background: #fff; padding: 8px 14px; font: inherit; cursor: pointer; }
+    .tabs button + button { border-inline-start: 1px solid var(--ink); }
+    .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .bar input[type=search] { flex: 1; min-width: 200px; padding: 9px 12px; border: 1px solid #bbb; font: inherit; }
+    .btn { border: 1px solid var(--ink); background: #fff; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #f0eee9; }
+    .btn.danger { border-color: #c9c4bd; color: var(--new); }
+    .muted { color: var(--muted); }
+    .list { display: grid; gap: 12px; }
+    .lead { background: #fff; border: 1px solid var(--line); border-inline-start: 5px solid var(--line); }
+    .lead[data-status="new"] { border-inline-start-color: var(--new); }
+    .lead[data-status="open"] { border-inline-start-color: var(--open); }
+    .lead[data-status="done"] { border-inline-start-color: var(--done); opacity: .85; }
+    .lead.flash { outline: 3px solid var(--blue); }
+    .lead-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; padding: 14px 18px 4px; }
+    .lead-name { font-size: 17px; font-weight: 700; margin: 0; }
+    .tag { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); background: var(--paper); }
+    .tag.st-new { background: var(--new); color: #fff; border-color: var(--new); }
+    .lead-date { margin-inline-start: auto; font-size: 13px; color: var(--muted); }
+    .lead-body { padding: 4px 18px 14px; display: grid; gap: 6px; }
+    .contact { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .msg { white-space: pre-wrap; background: var(--paper); padding: 10px 12px; margin: 4px 0 0; }
+    details summary { cursor: pointer; color: var(--blue); }
+    details .msg { font-size: 14px; max-height: 320px; overflow: auto; }
+    .lead-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 18px 14px; border-top: 1px solid var(--line); }
+    .lead-foot select { padding: 7px 10px; font: inherit; border: 1px solid #bbb; background: #fff; }
+    .lead-foot textarea { flex: 1; min-width: 220px; min-height: 38px; padding: 7px 10px; font: inherit; border: 1px solid #bbb; resize: vertical; }
+    .empty, .state { text-align: center; padding: 50px 20px; background: #fff; border: 1px solid var(--line); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; z-index: 9; }
+    .toast[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    @media (max-width: 640px) { .top { padding: 10px 14px; } .top h1 { font-size: 17px; } main { padding: 16px 12px 50px; } .lead-date { margin-inline-start: 0; width: 100%; } }
+  
+    .card { background: #fff; border: 1px solid var(--line); padding: 18px 20px; margin-bottom: 18px; }
+    .card h2 { font-size: 17px; margin: 0 0 4px; }
+    .card p.help { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .row .f { display: grid; gap: 4px; flex: 1; min-width: 200px; }
+    .row .f label { font-size: 14px; font-weight: 600; }
+    .row input[type=text], .row input[type=email] { padding: 9px 12px; border: 1px solid #bbb; font: inherit; }
+    .areas { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0; border: 0; padding: 0; }
+    .areas legend { font-size: 14px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+    .areas label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+    .areas input { width: 18px; height: 18px; }
+    .users { display: grid; gap: 10px; }
+    .user { background: #fff; border: 1px solid var(--line); padding: 14px 18px; }
+    .user-h { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+    .user-h h3 { font-size: 16px; margin: 0; }
+    .user-h .em { direction: ltr; color: var(--muted); }
+    .user-h .meta { margin-inline-start: auto; font-size: 13px; color: var(--muted); }
+    .note { font-size: 13px; background: #fff7e0; border-inline-start: 3px solid #9a6700; padding: 6px 10px; margin-top: 8px; }
+    .user-f { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn.dark { background: var(--ink); color: #fff; }
+    .btn.dark:hover { background: #333; }
+    .btn[disabled] { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <img src="/assets/brand/logo-mono-white.svg" alt="">
+    <h1>משתמשים והרשאות</h1>
+    <a href="/admin/">חזרה לניהול התוכן</a>
+  </header>
+  <main id="main">
+    <div class="state" id="state" role="status">טוען…</div>
+    <div id="app" hidden>
+      <form class="card" id="invite" novalidate>
+        <h2>הזמנת משתמש חדש</h2>
+        <p class="help">המשתמש יקבל מייל עם קישור לבחירת סיסמה. אותה סיסמה משמשת לכל האזורים שתאשרו לו.</p>
+        <div class="row">
+          <div class="f"><label for="i-name">שם</label><input type="text" id="i-name" autocomplete="off"></div>
+          <div class="f"><label for="i-email">דוא"ל *</label><input type="email" id="i-email" dir="ltr" required autocomplete="off"></div>
+        </div>
+        <fieldset class="areas" id="i-areas"><legend>אזורים שהמשתמש יוכל להיכנס אליהם *</legend></fieldset>
+        <button class="btn dark" type="submit">שליחת הזמנה</button>
+      </form>
+      <h2 style="font-size:18px;margin:26px 0 10px">משתמשים קיימים</h2>
+      <div class="users" id="users"></div>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="/admin/rail.js"></script>
+  <script src="users.js"></script>
+</body>
+</html>

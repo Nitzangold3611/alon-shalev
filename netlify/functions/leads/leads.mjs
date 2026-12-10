@@ -5,17 +5,14 @@
 //   DELETE { id }
 import { getStore } from "@netlify/blobs";
 import { listLeads, updateLead, deleteLead } from "../../../lib/leads.mjs";
+import { currentUser, can } from "../../../lib/auth.mjs";
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 async function isAdmin(req) {
-  const auth = req.headers.get("authorization") || "";
-  if (!/^Bearer\s+\S+/.test(auth)) return false;
-  try {
-    const res = await fetch(new URL(req.url).origin + "/.netlify/identity/user", { headers: { authorization: auth } });
-    return res.ok;
-  } catch { return false; }
+  const user = await currentUser(req);
+  return !!user && can(user, "leads");
 }
 
 export default async (req) => {
