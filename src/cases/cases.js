@@ -176,6 +176,15 @@
     if (started) return; started = true;
     $("#loading").hidden = true; $("#login").hidden = true; $("#app").hidden = false;
     $("#me").textContent = (u.user_metadata && u.user_metadata.full_name) || u.email;
+    // Back to the site admin (on the cases subdomain it lives on the main domain)
+    var roles = ((u.app_metadata && u.app_metadata.roles) || []).filter(function (x) { return /^(admin|content|leads|cases)$/.test(x); });
+    var canAdmin = !roles.length || roles.some(function (r) { return r === "admin" || r === "content" || r === "leads"; });
+    var toAdmin = $("#to-admin");
+    if (canAdmin) {
+      if (/^cases\./.test(location.hostname)) toAdmin.href = "https://www." + location.hostname.replace(/^cases\./, "") + "/admin/";
+      else if (roles.length && roles.indexOf("admin") < 0 && roles.indexOf("content") < 0) toAdmin.href = "/admin/leads/";
+      toAdmin.hidden = false;
+    }
     $("#logout").addEventListener("click", function () { var x = user(); x ? x.logout().then(function () { location.replace(location.pathname); }) : location.reload(); });
     window.addEventListener("hashchange", route);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && state.current && !$("#dlg").open) refreshCase(); });

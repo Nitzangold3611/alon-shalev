@@ -239,7 +239,8 @@ table.cases { width: 100%; border-collapse: collapse; background: #fff; border: 
   .login { grid-template-columns: 1fr; } .login-side { display: none; }
   .top { gap: 10px; padding: 0 12px; height: auto; min-height: 56px; flex-wrap: wrap; }
   .brand span { display: none; }
-  .top-nav { order: 3; width: 100%; padding-bottom: 8px; }
+  .top-nav { order: 3; flex: 1 1 100%; padding-bottom: 8px; }
+  .top-user { margin-inline-start: auto; }
   .top-user #me { display: none; }
   main { padding: 16px 12px 70px; }
   .grid2, .grid3 { grid-template-columns: 1fr; }
