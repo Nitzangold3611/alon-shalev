@@ -521,11 +521,12 @@
     aiStatus('<span class="spinner" aria-hidden="true"></span> קורא את החוזה… ' + (secs > 4 ? '<span class="muted">(' + secs + " שניות – חוזה סרוק יכול לקחת עד דקה או שתיים)</span>" : ""));
     return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { return api("GET", "/import/" + id); }).then(function (j) {
       if (j.job.status === "done") return applyImport(j.job, form);
-      if (j.job.status === "error") throw new Error(j.job.error || "failed");
+      if (j.job.status === "error") { var er = new Error(j.job.error || "failed"); er.detail = j.job.errorDetail; throw er; }
+      if (j.job.status === "queued" && Date.now() - t0 > 60e3) { var eq = new Error("start_failed"); eq.detail = "background function did not start"; throw eq; }
       if (Date.now() - t0 > 6 * 60e3) throw new Error("failed");
       if (!document.body.contains(form)) return; // left the page
       return poll(id, form, t0);
-    }).catch(function (e) { $("#ai-file") && ($("#ai-file").disabled = false); aiStatus(esc(AI_ERR[e.message] || errText(e)), "err"); });
+    }).catch(function (e) { $("#ai-file") && ($("#ai-file").disabled = false); aiStatus(esc(AI_ERR[e.message] || errText(e)) + (e.detail ? '<br><small class="muted ltr">' + esc(e.detail) + "</small>" : ""), "err"); });
   }
   function applyImport(job, form) {
     var r = job.result || {}, area = areaById(r.areaId);
