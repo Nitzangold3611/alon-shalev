@@ -85,11 +85,12 @@
       throw e;
     });
   }
-  function putChunk(caseId, docId, i, blob, onProgress) {
+  function putChunk(caseId, docId, i, blob, onProgress) { return putPath("/api/cases/" + caseId + "/docs/" + docId + "/chunks/" + i, blob, onProgress); }
+  function putPath(path, blob, onProgress) {
     return token().then(function (t) {
       return new Promise(function (resolve, reject) {
         var x = new XMLHttpRequest();
-        x.open("PUT", "/api/cases/" + caseId + "/docs/" + docId + "/chunks/" + i);
+        x.open("PUT", path);
         x.setRequestHeader("authorization", "Bearer " + t);
         x.setRequestHeader("content-type", "application/octet-stream");
         x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded); };
@@ -455,25 +456,104 @@
   }
 
   function newView() {
-    setNav("list"); state.current = null;
+    setNav("list"); state.current = null; state.importJob = null;
     document.title = "תיק חדש | מערכת ניהול תיקים";
     loadingView();
     loadConfig().then(function () {
-      main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" + caseForm());
+      main('<a class="back" href="#/">' + icon("back", 16) + "חזרה לתיקים</a><div class=\"page-head\"><h1>פתיחת תיק חדש</h1></div>" +
+        '<section class="ai-box" aria-labelledby="ai-h"><h2 id="ai-h">' + icon("doc", 20) + ' פתיחת תיק מחוזה סרוק</h2>' +
+        '<p>העלו חוזה או מסמך (PDF או תמונה, עד 20MB). המערכת תקרא אותו, תבחר תחום, תמלא את השדות ותזהה תאריכים חשובים. אתם בודקים ומאשרים לפני שהתיק נפתח.</p>' +
+        '<div class="drop" id="ai-drop"><div class="drop-row"><label class="btn btn-dark" for="ai-file" style="cursor:pointer">בחירת קובץ</label><input id="ai-file" type="file" accept="application/pdf,image/*" class="sr-only"><span class="muted">או גררו לכאן</span></div></div>' +
+        '<div id="ai-status" class="ai-status" role="status" aria-live="polite"></div></section>' +
+        '<p class="or-sep"><span>או מלאו ידנית</span></p>' +
+        caseForm());
       var f = $("#cf");
       bindForm(f);
-      $("#f-type").focus();
+      bindImport(f);
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!validate(f)) return;
         var b = $("button[type=submit]", f); b.disabled = true; b.textContent = "שומר…";
+        var job = state.importJob, picked = $$("#ai-dates input[type=checkbox]:checked", f).map(function (cb) { return state.importDates[+cb.value]; });
         api("POST", "", readForm(f)).then(function (j) {
-          toast("נפתח תיק " + String(j.case.id).padStart(4, "0"));
-          state.current = j.case;
-          location.hash = "#/case/" + j.case.id;
+          var id = j.case.id, steps = Promise.resolve();
+          if (job) steps = steps.then(function () { return api("POST", "/" + id + "/docs/from-import", { job: job, category: "הסכם" }); }).catch(function () { toast("התיק נפתח, אבל צירוף החוזה נכשל – העלו אותו בלשונית מסמכים.", true); });
+          picked.forEach(function (d) { steps = steps.then(function () { return api("POST", "/" + id + "/hearings", { title: d.title, date: fromLocal(d.date, d.time || "09:00"), note: d.quote ? "מתוך החוזה: " + d.quote : "" }); }).catch(function () {}); });
+          return steps.then(function () {
+            toast("נפתח תיק " + String(id).padStart(4, "0"));
+            state.current = null; state.importJob = null;
+            location.hash = "#/case/" + id;
+          });
         }).catch(function (err) { b.disabled = false; b.textContent = "פתיחת התיק"; if (err.message !== "login") toast(errText(err), true); });
       });
     }).catch(errorView);
+  }
+
+  // ---------- open a case from a scanned contract (AI) ----------
+  var AI_ERR = { too_large: "הקובץ גדול מ-20MB.", bad_type: "אפשר להעלות PDF או תמונה (JPG, PNG).", no_api_key: "קריאת חוזים עדיין לא הוגדרה בשרת (חסר מפתח AI).", file_rejected: "לא הצלחתי לקרוא את הקובץ. נסו PDF אחר או סריקה ברורה יותר.", bad_output: "הקריאה לא הצליחה. נסו שוב.", failed: "הקריאה לא הצליחה. נסו שוב.", start_failed: "לא הצלחתי להתחיל את הקריאה. נסו שוב." };
+  function aiStatus(html, cls) { var el = $("#ai-status"); if (el) { el.innerHTML = html; el.className = "ai-status " + (cls || ""); } }
+  function bindImport(form) {
+    var drop = $("#ai-drop");
+    ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+    drop.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) runImport(e.dataTransfer.files[0], form); });
+    $("#ai-file").addEventListener("change", function (e) { if (e.target.files[0]) runImport(e.target.files[0], form); e.target.value = ""; });
+  }
+  function runImport(file, form) {
+    var type = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : "");
+    if (file.size > MAX_FILE) return aiStatus(esc(AI_ERR.too_large), "err");
+    if (!/^(application\/pdf|image\/(jpeg|png|webp|gif))$/.test(type)) return aiStatus(esc(AI_ERR.bad_type), "err");
+    $("#ai-file").disabled = true;
+    var fail = function (e) { $("#ai-file").disabled = false; aiStatus(esc(AI_ERR[e && e.message] || errText(e)), "err"); };
+    aiStatus('<progress max="1" value="0"></progress> מעלה את ' + esc(file.name) + "…");
+    api("POST", "/import", { name: file.name, size: file.size, type: type }).then(function (j) {
+      var job = j.job, i = 0;
+      var next = function () {
+        if (i >= job.chunks) return api("POST", "/import/" + job.id + "/run");
+        var start = i * CHUNK, part = file.slice(start, Math.min(file.size, start + CHUNK)), idx = i++;
+        return putPath("/api/cases/import/" + job.id + "/chunks/" + idx, part, function (loaded) { var pr = $("#ai-status progress"); if (pr) pr.value = (start + loaded) / file.size; }).then(next);
+      };
+      return next().then(function () { return poll(job.id, form, Date.now()); });
+    }).catch(fail);
+  }
+  function poll(id, form, t0) {
+    var secs = Math.round((Date.now() - t0) / 1000);
+    aiStatus('<span class="spinner" aria-hidden="true"></span> קורא את החוזה… ' + (secs > 4 ? '<span class="muted">(' + secs + " שניות – חוזה סרוק יכול לקחת עד דקה או שתיים)</span>" : ""));
+    return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { return api("GET", "/import/" + id); }).then(function (j) {
+      if (j.job.status === "done") return applyImport(j.job, form);
+      if (j.job.status === "error") throw new Error(j.job.error || "failed");
+      if (Date.now() - t0 > 6 * 60e3) throw new Error("failed");
+      if (!document.body.contains(form)) return; // left the page
+      return poll(id, form, t0);
+    }).catch(function (e) { $("#ai-file") && ($("#ai-file").disabled = false); aiStatus(esc(AI_ERR[e.message] || errText(e)), "err"); });
+  }
+  function applyImport(job, form) {
+    var r = job.result || {}, area = areaById(r.areaId);
+    $("#ai-file").disabled = false;
+    if (!area) return aiStatus("לא הצלחתי לזהות לאיזה תחום שייך המסמך. בחרו תחום ומלאו ידנית." + (r.summary ? "<br>" + esc(r.summary) : ""), "err");
+    state.importJob = job.id; state.importDates = r.dates || [];
+    $("#f-type", form).value = area.id;
+    $("#area-box", form).hidden = $("#gen-box", form).hidden = false;
+    $("#area-legend", form).textContent = "פרטי התיק – " + area.label;
+    $("#area-fields", form).innerHTML = areaFieldsHtml(area, r.fields || {});
+    (r.uncertain || []).forEach(function (fid) {
+      var el = $('#area-fields [data-f="' + fid + '"]', form), box = el ? el.closest(".field") : $('#area-fields [data-group="' + fid + '"]', form);
+      if (!box) return;
+      box.classList.add("ai-check");
+      box.insertAdjacentHTML("beforeend", '<span class="ai-flag">' + icon("note", 14) + " לבדוק – לא בטוח</span>");
+    });
+    var desc = $("#f-desc", form);
+    if (desc && !desc.value.trim() && (r.summary || r.documentType)) desc.value = [r.documentType, r.summary, r.notes].filter(Boolean).join("\n");
+    var old = $("#ai-dates", form); if (old) old.remove();
+    if (state.importDates.length) {
+      $("#gen-box", form).insertAdjacentHTML("beforebegin", '<fieldset id="ai-dates"><legend>תאריכים חשובים שזוהו בחוזה</legend><p class="muted" style="margin-top:0">המסומנים יתווספו כמועדים בתיק (ויופיעו ב"מועדים קרובים" ובמייל היומי).</p>' +
+        state.importDates.map(function (d, i) {
+          return '<label class="ai-date"><input type="checkbox" value="' + i + '"' + (d.date >= todayKey() ? " checked" : "") + '><span><b>' + fDay(d.date + "T12:00:00Z") + (d.time ? " · " + esc(d.time) : "") + "</b> – " + esc(d.title) + (d.quote ? '<br><span class="muted">"' + esc(d.quote) + '"</span>' : "") + "</span></label>";
+        }).join("") + "</fieldset>");
+    }
+    var n = (r.uncertain || []).length;
+    aiStatus("✓ " + esc(r.documentType || "המסמך") + " נקרא. התחום: <b>" + esc(area.label) + "</b>. " + (n ? "סימנתי " + n + " שדות לבדיקה. " : "") + "בדקו את הפרטים למטה ולחצו \"פתיחת התיק\". החוזה יצורף למסמכי התיק.", "ok");
+    $("#area-box", form).scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- settings: areas and their fields (admins) ----------
