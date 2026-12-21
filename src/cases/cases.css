@@ -47,6 +47,26 @@ legend { font-weight: 600; padding: 0 6px; }
 .note-box { background: #fff7e0; border-inline-start: 3px solid var(--amber); padding: 8px 12px; margin: 0 0 12px; font-size: 14px; }
 .group { margin-bottom: 6px; }
 .facts .wide { grid-column: span 2; }
+/* open a case from a scanned contract */
+.ai-box { background: #fff; border: 1px solid var(--line-2); border-inline-start: 4px solid var(--ink); border-radius: var(--r); padding: 16px 20px; margin-bottom: 8px; }
+.ai-box h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.ai-box p { margin: 0 0 12px; color: var(--ink-2); }
+.ai-box .drop { margin-bottom: 0; padding: 16px; }
+.ai-status:empty { display: none; }
+.ai-status { margin-top: 12px; padding: 10px 14px; border-radius: var(--r); background: #f3f1ed; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ai-status progress { width: 160px; }
+.ai-status.ok { background: #eaf6ee; color: #1d5c33; display: block; }
+.ai-status.err { background: #fbeaea; color: #8a1c1c; display: block; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--line-2); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.or-sep { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 14px 0; }
+.or-sep::before, .or-sep::after { content: ""; flex: 1; border-top: 1px solid var(--line-2); }
+.ai-check input, .ai-check select, .ai-check .rep-row { border-color: var(--amber) !important; background: #fffaf0; }
+.ai-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 4px; }
+.ai-date { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.ai-date:last-child { border-bottom: 0; }
+.ai-date input { width: 18px; height: 18px; margin-top: 3px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 /* settings */
 .cfg { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
 .cfg-areas ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
