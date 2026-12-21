@@ -1,16 +1,17 @@
 // Background function (up to 15 minutes): reads an uploaded contract with Claude and stores the
 // suggested case (area, field values, dates) on the import job. Started by /api/cases/import/:id/run
-// with the job's one-time token; the browser polls /api/cases/import/:id for the result.
-import { connectLambda, getStore } from "@netlify/blobs";
+// (POST /api/cases-extract-run with the job's one-time token); the browser polls /api/cases/import/:id.
+import { getStore } from "@netlify/blobs";
 import { getConfig } from "../../../lib/case-areas.mjs";
 import { getJob, readImportFile, buildPrompt, callClaude, parseModelJSON, cleanResult, cleanupOldImports } from "../../../lib/case-import.mjs";
 
 const MODELS = () => [process.env.EXTRACT_MODEL, "claude-sonnet-5-5", "claude-opus-5-5"].filter(Boolean);
 
-export const handler = async (event) => {
-  connectLambda(event);
+export const config = { background: true, path: "/api/cases-extract-run" };
+
+export default async (req) => {
   let body = {};
-  try { body = JSON.parse(event.body || "{}"); } catch {}
+  try { body = await req.json(); } catch {}
   const imports = getStore({ name: "case-imports", consistency: "strong" });
   const cases = getStore({ name: "cases", consistency: "strong" });
   const job = await getJob(imports, body.id);
@@ -36,7 +37,11 @@ export const handler = async (event) => {
     await save({ status: "done", result, model: out.model, finishedAt: new Date().toISOString() });
   } catch (e) {
     console.error("extract: error", job.id, e.message, e.detail || "");
-    await save({ status: "error", error: e.message === "no_api_key" ? "no_api_key" : /anthropic_4(00|13)/.test(e.message) ? "file_rejected" : e.message === "bad_model_output" ? "bad_output" : "failed" });
+    await save({
+      status: "error",
+      error: e.message === "no_api_key" ? "no_api_key" : /anthropic_4(00|13)/.test(e.message) ? "file_rejected" : e.message === "bad_model_output" || e instanceof SyntaxError ? "bad_output" : "failed",
+      errorDetail: String(e.message + (e.detail ? ": " + e.detail : "")).slice(0, 300),
+    });
   }
   try { await cleanupOldImports(imports); } catch {}
 };

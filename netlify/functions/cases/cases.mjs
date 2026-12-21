@@ -82,7 +82,7 @@ export default async (req) => {
         const r = await I.queueImport(imports, jid);
         if (r.error) return json(r.error === "not_found" ? 404 : 400, r);
         if (r.job.status === "queued") {
-          const bg = await fetch(new URL("/.netlify/functions/cases-extract-background", req.url), { method: "POST", body: JSON.stringify({ id: jid, token: r.job.token }) }).catch((e) => ({ ok: false, status: e.message }));
+          const bg = await fetch(new URL("/api/cases-extract-run", req.url), { method: "POST", body: JSON.stringify({ id: jid, token: r.job.token }) }).catch((e) => ({ ok: false, status: e.message }));
           if (!bg.ok && bg.status !== 202) { console.error("import: background start failed", bg.status); return json(502, { error: "start_failed" }); }
         }
         return json(202, { job: I.publicJob(r.job) });
